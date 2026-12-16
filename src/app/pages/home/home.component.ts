@@ -23,7 +23,6 @@ import { MovieCardsComponent } from '../../shared/components/movie-cards/movie-c
 import { ExpandedCardComponent } from '../../shared/components/expanded-card/expanded-card.component';
 import { MoodTuneDialogComponent } from '../../shared/components/mood-tune-dialog/mood-tune-dialog.component';
 import { MusicCardComponent } from '../../shared/components/music-card/music-card.component';
-import { TypingGameComponent } from '../../shared/components/typing-game/typing-game.component';
 import { BlogPostDialogComponent } from '../../shared/components/blog-post-dialog/blog-post-dialog.component';
 import { MobileFallbackComponent } from './mobile-fallback/mobile-fallback.component';
 import { HOME_POSTS, HOME_PROJECTS, Project } from './home.data';
@@ -41,7 +40,6 @@ import { HOME_POSTS, HOME_PROJECTS, Project } from './home.data';
     ExpandedCardComponent,
     MoodTuneDialogComponent,
     MusicCardComponent,
-    TypingGameComponent,
     BlogPostDialogComponent,
     MobileFallbackComponent,
   ],
@@ -62,7 +60,6 @@ export class HomeComponent {
   readonly expandedCard = signal<CarCard | null>(null);
   readonly moodTuneDialogOpen = signal(false);
   readonly blogPostDialogPost = signal<Project | null>(null);
-  readonly typingGameActive = signal(false);
 
   private readonly expandedCardBackdrop = signal(false);
   private readonly moodTuneBackdrop = signal(false);
@@ -139,7 +136,4 @@ export class HomeComponent {
     this.blogPostDialogPost.set(null);
   }
 
-  onGameActive(active: boolean): void {
-    this.typingGameActive.set(active);
-  }
 }

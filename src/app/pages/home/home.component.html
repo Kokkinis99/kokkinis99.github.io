@@ -3,7 +3,7 @@
 } @else {
 
 <div class="page-wrapper" [class.hidden]="anyModalOpen()">
-<main class="container" [class.hidden]="typingGameActive()">
+<main class="container">
   <section class="info">
     <header class="header">
       <a href="." class="home-link heading-sm" aria-label="Home">
@@ -80,9 +80,6 @@
   </section>
 </main>
 
-<section class="typing-game">
-  <app-typing-game (gameActive)="onGameActive($event)" />
-</section>
 
 </div>
 

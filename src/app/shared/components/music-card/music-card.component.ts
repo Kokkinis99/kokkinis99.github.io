@@ -1,26 +1,27 @@
-import { Component, inject, signal, computed, OnInit } from "@angular/core";
-import { LastFmService } from "../../../core/services/lastfm.service";
+import { Component, inject, signal } from "@angular/core";
 import { SoundService } from "../../../core/services/sound.service";
+
+/**
+ * The song on the «music» card, picked by hand. It used to come live from Last.fm, which since
+ * December 2026 refuses every API call unless the key's owner pays for Pro. Change it here.
+ */
+const SONG = {
+  title: 'Στη πόλη',
+  artist: 'Psychobreak Punk',
+  lastPlayed: 'On repeat lately',
+  imageUrl: 'https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029c7bc3de221321843b41fb0e',
+  trackUrl: 'https://open.spotify.com/track/2hkg7wC1SHbQ97tsRJuXne',
+};
 
 @Component({
   selector: 'app-music-card',
   templateUrl: './music-card.component.html',
   styleUrls: ['./music-card.component.scss'],
 })
-export class MusicCardComponent implements OnInit {
-  private readonly lastFm = inject(LastFmService);
+export class MusicCardComponent {
   readonly soundService = inject(SoundService);
 
-  readonly song = computed(() => {
-    const track = this.lastFm.track();
-    return {
-      title: track?.title ?? '—',
-      artist: track?.artist ?? '—',
-      lastPlayed: track?.lastPlayed ?? '—',
-      imageUrl: track?.imageUrl ?? '',
-      trackUrl: track?.trackUrl ?? '',
-    };
-  });
+  readonly song = signal(SONG);
 
   readonly visible = signal(false);
   readonly hoverEnabled = signal(false);
@@ -82,10 +83,6 @@ export class MusicCardComponent implements OnInit {
       clearTimeout(this.hoverTimeout);
       this.hoverTimeout = null;
     }
-  }
-
-  ngOnInit(): void {
-    this.lastFm.fetchRecentTrack();
   }
 
   onCardClick(): void {
