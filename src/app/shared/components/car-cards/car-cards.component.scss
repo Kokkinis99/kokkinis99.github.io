@@ -157,10 +157,43 @@
   }
 }
 
-// While a view transition owns the motion, nothing here animates on its own.
-.instant,
-.instant .tooltip-item {
-  transition: none !important;
+/* ─────────────────────────────────────────────────────────
+ * EXPANSION (all at once on click, matches TIMING.expand)
+ * ───────────────────────────────────────────────────────── */
+.tooltip-expanding {
+  pointer-events: none;
+
+  // Once the open card has taken over, the deck goes without an exit animation.
+  &:not(.tooltip-visible) {
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+  }
+
+  // Siblings fold in and fade.
+  .tooltip-item.tooltip-item-sibling {
+    --fan-x: 0px;
+    --fan-y: 0px;
+    --fan-turn: 0deg;
+    --lift: 0.9;
+
+    opacity: 0;
+    transition:
+      transform 250ms var(--ease-out-quart),
+      opacity 250ms var(--ease-out-quart);
+  }
+
+  // The chosen card flies to the window's centre at 1.8×.
+  .tooltip-item.tooltip-item-selected {
+    z-index: 9999;
+    cursor: default;
+    transform: var(--expand-transform);
+    // The shadow fades on the way, so the handoff to the open card is seamless.
+    box-shadow: none;
+    transition:
+      transform var(--ease-duration-soft) var(--ease-spring-soft),
+      box-shadow 600ms var(--ease-out-quart);
+  }
 }
 
 .tooltip-image {

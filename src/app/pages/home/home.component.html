@@ -95,7 +95,8 @@
 @if (expandedCard()) {
   <app-expanded-card
     [card]="expandedCard()!"
-    (closeRequested)="closeExpandedCard($event)"
+    (closingStarted)="onExpandedCardClosingStarted()"
+    (closed)="onExpandedCardClosed($event)"
   />
 }
 

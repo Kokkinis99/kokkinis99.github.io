@@ -3,8 +3,9 @@
   class="movie-cards-trigger"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
-  (focus)="onMouseEnter()"
+  (focus)="onMouseEnter(0)"
   (blur)="onMouseLeave()"
+  (keydown.escape)="onEscape()"
   tabindex="0"
 >
   <ng-content />
@@ -15,18 +16,26 @@
   [class.tooltip-hover-enabled]="hoverEnabled()"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
-  role="tooltip"
+  role="group"
+  aria-label="Favourite films"
+  (keydown.escape)="onEscape()"
   [attr.aria-hidden]="!visible()"
 >
   @for (movieCard of movieCards(); track movieCard.posterUrl; let i = $index) {
     <div
       class="tooltip-item"
       [class.pressed]="pressedIndex() === i"
+      role="link"
+      [attr.tabindex]="visible() ? 0 : -1"
+      [attr.aria-label]="movieCard.title + ' on Letterboxd'"
       (mouseenter)="onCardMouseEnter()"
+      (focus)="onMouseEnter(0)"
+      (blur)="onMouseLeave()"
       (mousedown)="soundService.playPress()"
       (click)="soundService.playRelease(); onCardClick(i, movieCard.letterboxdUrl)"
+      (keydown.enter)="onCardClick(i, movieCard.letterboxdUrl)"
     >
-      <img [src]="movieCard.posterUrl" [alt]="movieCard.title" />
+      <img [src]="movieCard.posterUrl" alt="" />
     </div>
   }
 </div>

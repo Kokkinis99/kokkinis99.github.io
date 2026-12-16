@@ -61,7 +61,11 @@ export class MovieCardsComponent {
     this.clearHoverTimeout();
   }
 
-  onMouseEnter(): void {
+  private quiet = false;
+
+  /** Hover opens after a short delay; keyboard focus opens straight away, so Tab can reach the posters. */
+  onMouseEnter(delay = this.showDelay): void {
+    if (this.quiet) return;
     this.clearHideTimeout();
     if (this.visible()) return;
     this.showTimeout = setTimeout(() => {
@@ -73,7 +77,7 @@ export class MovieCardsComponent {
       this.movieCards().forEach((_, i) => {
         setTimeout(() => this.soundService.playOpen(), i * 50);
       });
-    }, this.showDelay);
+    }, delay);
   }
 
   onMouseLeave(): void {
@@ -110,6 +114,20 @@ export class MovieCardsComponent {
       clearTimeout(this.hoverTimeout);
       this.hoverTimeout = null;
     }
+  }
+
+  /** Escape folds the posters away and leaves focus on the word, without reopening them. */
+  onEscape(): void {
+    if (!this.visible()) return;
+    this.clearShowTimeout();
+    this.clearHideTimeout();
+    this.clearHoverTimeout();
+    this.visible.set(false);
+    this.hoverEnabled.set(false);
+    this.soundService.playClose();
+    this.quiet = true;
+    this.triggerRef.nativeElement.focus({ preventScroll: true });
+    this.quiet = false;
   }
 
   onCardMouseEnter(): void {

@@ -3,7 +3,7 @@
   class="car-cards-trigger"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
-  (focus)="onMouseEnter()"
+  (focus)="onMouseEnter(0)"
   (blur)="onMouseLeave()"
   tabindex="0"
 >
@@ -15,7 +15,7 @@
   [class.tooltip-visible]="visible()"
   [class.tooltip-below]="below()"
   [class.tooltip-hover-enabled]="hoverEnabled()"
-  [class.instant]="instant()"
+  [class.tooltip-expanding]="expanding()"
   [style.--shift.px]="shift()"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
@@ -26,13 +26,15 @@
     <div
       #item
       class="tooltip-item"
-      [style.view-transition-name]="morphIndex() === i ? 'car-card' : null"
+      [class.tooltip-item-selected]="expandingIndex() === i"
+      [class.tooltip-item-sibling]="expandingIndex() !== null && expandingIndex() !== i"
+      [style.--expand-transform]="expandingIndex() === i ? expandTransform() : null"
       (mouseenter)="onCardMouseEnter()"
       (mousedown)="soundService.playPress()"
       (click)="soundService.playRelease(); select(i)"
       (keydown.enter)="select(i)"
       (keydown.space)="$event.preventDefault(); select(i)"
-      (focus)="onMouseEnter()"
+      (focus)="onMouseEnter(0)"
       (blur)="onMouseLeave()"
       role="button"
       [attr.tabindex]="visible() ? 0 : -1"
@@ -40,7 +42,6 @@
     >
       <div
         class="tooltip-image"
-        [style.view-transition-name]="morphIndex() === i ? 'car-card-image' : null"
         [style.background-image]="'url(' + carCard.image + ')'"
       ></div>
       <div class="tooltip-content">

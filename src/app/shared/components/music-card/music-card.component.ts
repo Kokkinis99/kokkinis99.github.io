@@ -53,7 +53,8 @@ export class MusicCardComponent {
     this.quiet = false;
   }
 
-  onMouseEnter(): void {
+  /** Hover opens after a short delay; keyboard focus opens straight away, so Tab can reach the card. */
+  onMouseEnter(delay = this.showDelay): void {
     if (this.quiet) return;
     this.clearHideTimeout();
     if (this.visible()) return;
@@ -64,7 +65,7 @@ export class MusicCardComponent {
       this.hoverTimeout = setTimeout(() => {
         this.hoverEnabled.set(true);
       }, this.hoverEnableDelay);
-    }, this.showDelay);
+    }, delay);
   }
 
   onMouseLeave(): void {
@@ -98,6 +99,18 @@ export class MusicCardComponent {
       clearTimeout(this.hoverTimeout);
       this.hoverTimeout = null;
     }
+  }
+
+  /** Escape folds the card away and leaves focus on the word. */
+  onEscape(): void {
+    if (!this.visible()) return;
+    this.clearShowTimeout();
+    this.clearHideTimeout();
+    this.clearHoverTimeout();
+    this.visible.set(false);
+    this.hoverEnabled.set(false);
+    this.soundService.playClose();
+    this.focusQuietly();
   }
 
   onCardClick(): void {

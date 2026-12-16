@@ -8,49 +8,83 @@
   pointer-events: none;
 }
 
-.backdrop {
+.expanded-card-backdrop {
   position: absolute;
   inset: 0;
   background: var(--color-backdrop);
-  backdrop-filter: blur(4px);
   pointer-events: auto;
+  transition:
+    background var(--duration-standard) var(--ease-out-quart),
+    backdrop-filter var(--duration-standard) var(--ease-out-quart);
 }
 
-/*
- * The card is laid out at its real size from the first frame: the view transition morphs the
- * fan card into it, so nothing here animates width or height. Resizing sets them inline.
- */
-.card {
+.expanded-card-backdrop-visible {
+  background: var(--color-backdrop);
+  backdrop-filter: blur(4px);
+}
+
+.expanded-card-backdrop-closing {
+  background: var(--color-backdrop-closing);
+}
+
+.expanded-card {
   position: relative;
-  container-type: inline-size;
-  width: min(690px, 100vw - 32px);
-  height: min(460px, 100vh - 32px);
-  padding: 5px;
+  display: flex;
+  // flex-direction: column;
+  // Start at scaled visual size (180 * 1.8 = 324, 220 * 1.8 = 396)
+  width: 324px;
+  height: 396px;
+  padding: 9px; // 5px * 1.8
   background: var(--color-bg);
   border: 1px solid var(--color-hover);
-  border-radius: 8px;
+  border-radius: 14px; // 8px * 1.8
   overflow: hidden;
   pointer-events: auto;
   outline: none;
+
+  box-shadow: none;
+  transform-origin: center;
+  transition:
+    box-shadow 200ms var(--ease-out-quart),
+    width var(--ease-duration-soft) var(--ease-spring-soft),
+    height var(--ease-duration-soft) var(--ease-spring-soft),
+    padding var(--ease-duration-soft) var(--ease-spring-soft),
+    border-radius var(--ease-duration-soft) var(--ease-spring-soft);
+}
+
+.expanded-card-ready {
+  // Fits a small window; the inline size from resizing wins over this.
+  width: min(690px, 100vw - 32px);
+  height: min(460px, 100vh - 32px);
+  padding: 5px;
+  border-radius: 8px;
   box-shadow:
     0 25px 50px -12px rgb(0 0 0 / 0.25),
     0 12px 24px -8px rgb(0 0 0 / 0.15);
+}
 
-  // Letting go of the grip settles the size with the same spring the card swells with.
-  &.releasing {
-    transition:
-      width var(--ease-duration) var(--ease-spring),
-      height var(--ease-duration) var(--ease-spring);
-  }
+.expanded-card-closing {
+  width: 324px;
+  height: 396px;
+  opacity: 0;
 
-  &.grabbing {
-    user-select: none;
-    animation: swell 250ms var(--ease-spring) forwards;
-  }
+  transform: translateY(100%);
+  transition:
+    opacity 200ms var(--ease-out-quart),
+    width var(--ease-duration-soft) var(--ease-spring-soft),
+    height var(--ease-duration-soft) var(--ease-spring-soft),
+    transform var(--ease-duration-soft) var(--ease-spring-soft);
+}
 
-  &.releasing {
-    animation: settle var(--ease-duration) var(--ease-spring) forwards;
-  }
+// While the grip is held the size follows the hand directly; on release it springs.
+.expanded-card.grabbing {
+  user-select: none;
+  transition: box-shadow 200ms var(--ease-out-quart);
+  animation: swell 250ms var(--ease-spring) forwards;
+}
+
+.expanded-card.releasing {
+  animation: settle var(--ease-duration) var(--ease-spring) forwards;
 }
 
 @keyframes swell {
@@ -63,89 +97,66 @@
   to { scale: 1; }
 }
 
-.inner {
-  display: flex;
-  gap: 10px;
-  height: 100%;
-}
-
-.media {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.expanded-card-image {
+  // Start at scaled visual size (width: 170 * 1.8 = 306, height: 130 * 1.8 = 234)
   flex-shrink: 0;
-  width: 222px;
-}
-
-.photo {
-  flex-shrink: 0;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 4px;
+  width: 306px;
+  height: 234px;
+  border-radius: 7px; // 4px * 1.8
   background-size: cover;
   background-position: center;
-}
-
-// One photo: it takes the whole column, cropped tall, so no empty space sits under it.
-.single .photo {
-  flex: 1;
-  aspect-ratio: auto;
-}
-
-// The second photo slides out from under the first once the card has opened.
-.photo-2 {
-  background-position: center bottom;
+  background-repeat: no-repeat;
   transition:
-    translate var(--duration-standard) var(--ease-out-quart) 550ms,
-    opacity var(--duration-standard) var(--ease-out-quart) 550ms;
+    width var(--ease-duration-soft) var(--ease-spring-soft),
+    height var(--ease-duration-soft) var(--ease-spring-soft),
+    border-radius var(--ease-duration-soft) var(--ease-spring-soft);
 
-  @starting-style {
-    translate: 0 calc(-100% - 8px);
-    opacity: 0;
+  z-index: 2;
+
+  .expanded-card-ready & {
+    width: 222px;
+    height: 222px;
+    border-radius: 4px;
   }
 }
 
-.content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  padding-top: 4px;
+.expanded-card-content {
   text-align: center;
+  text-wrap: pretty;
   user-select: none;
+  flex-grow: 1;
 }
 
-.card-title {
-  padding-inline: 32px; // clear of the close button
-  text-wrap: balance;
-}
-
-.description {
+.expanded-card-description {
   color: var(--color-text-secondary);
   padding-inline: 5px;
   margin-block-start: 4px;
 }
 
-.text {
-  flex: 1;
-  min-height: 0;
+.expanded-card-content-text {
+  width: 100%;
+  height: 100%;
   margin-block-start: 10px;
   padding-inline: 5px;
-  padding-block-end: 40px;
-  overflow-y: auto;
+  padding-block-end: 50px;
+  overflow-y: scroll;
+
   color: var(--color-text-secondary);
   text-align: start;
   text-wrap: pretty;
   white-space: pre-line;
-  user-select: text;
+}
+
+// One photo: it fills the whole column, so no empty space sits under it.
+.single.expanded-card-ready .expanded-card-image {
+  height: 100%;
 }
 
 .close {
   position: absolute;
-  touch-action: manipulation;
   top: 8px;
   right: 8px;
+  z-index: 3;
   display: grid;
   place-items: center;
   width: 28px;
@@ -155,9 +166,8 @@
   background: var(--color-hover);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition:
-    color var(--duration-fast) var(--ease-out-quart),
-    scale var(--duration-fast) var(--ease-out-quart);
+  touch-action: manipulation;
+  transition: scale var(--duration-fast) var(--ease-out-quart);
 
   // 28px to see, 44px to hit.
   &::before {
@@ -182,11 +192,12 @@
   }
 }
 
-// The resize grip: a quarter of the card's own corner, echoed 10px in.
+// The resize grip: a quarter of the card's own corner.
 .grip {
   position: absolute;
   right: 6px;
   bottom: 6px;
+  z-index: 3;
   width: 16px;
   height: 16px;
   border-right: 2.5px solid var(--color-text-secondary);
@@ -195,9 +206,7 @@
   opacity: 0.5;
   cursor: nwse-resize;
   touch-action: none;
-  transition: opacity var(--duration-fast) var(--ease-out-quart);
 
-  // A bigger, invisible area to grab.
   &::before {
     content: '';
     position: absolute;
@@ -215,37 +224,56 @@
   }
 }
 
-// Narrow card (small window, or resized down): photos in a row above the text.
-@container (max-width: 560px) {
-  .inner {
-    flex-direction: column;
-  }
+.expanded-card-image.image-2 {
+  position: absolute;
+  top: calc(220px + 10px);
+  opacity: 1;
+  z-index: 1;
 
-  .media {
-    flex-direction: row;
-    width: 100%;
-  }
+  background-position: center bottom;
 
-  .photo {
-    flex: 1;
-    aspect-ratio: auto;
-    height: 150px;
-  }
+  transition:
+    opacity var(--duration-standard) var(--ease-out-quart),
+    top var(--duration-standard) var(--ease-out-quart);
 
-  .photo-2 {
-    @starting-style {
-      translate: calc(-100% - 8px) 0;
-    }
+  transition-delay: var(--ease-duration-soft);
+
+  @starting-style {
+    top: 0;
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card.grabbing,
-  .card.releasing {
+  .expanded-card-backdrop {
+    transition: none;
+  }
+
+  .expanded-card {
+    transition: none;
+  }
+
+  .expanded-card.grabbing,
+  .expanded-card.releasing {
     animation: none;
   }
 
-  .photo-2 {
+  .expanded-card-closing {
     transition: none;
+    transform: none;
+  }
+
+  .expanded-card-image {
+    transition: none;
+  }
+
+  .expanded-card-image.image-2 {
+    transition: none;
+    transition-delay: 0ms;
+
+    @starting-style {
+      top: calc(220px + 10px);
+      opacity: 1;
+    }
   }
 }

@@ -131,6 +131,15 @@
   }
 }
 
+// Keyboard focus lifts a poster like hover does, with a ring, and brings it to the front.
+.tooltip-visible .tooltip-item:focus-visible {
+  z-index: 5;
+  transform: translateY(-10px);
+  outline: 2px solid var(--color-text-secondary);
+  outline-offset: 2px;
+  transition: transform var(--ease-duration) var(--ease-spring);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tooltip {
     transition: none;

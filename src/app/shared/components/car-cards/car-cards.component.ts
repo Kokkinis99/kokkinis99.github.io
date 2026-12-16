@@ -25,11 +25,10 @@ export interface CarCard {
  * ANIMATION STORYBOARD
  *
  *  hover   +150ms   the deck rises, then the side cards fan out (CSS)
- *  click            the card is tagged `car-card`; the page hands it to a
- *                   view transition, which morphs it into the open card
- *                   (sizes, corners, image) while everything else crossfades
- *  close            the open card morphs back into its slot in the fan,
- *                   then the fan folds away unless the pointer is on it
+ *  click      0ms   everything at once:
+ *                   - siblings fade out (250ms ease-out)
+ *                   - selected card centres + scales up 1.8× (750ms soft spring)
+ *           600ms   handoff to the open card (spring is ~96% settled)
  * ───────────────────────────────────────────────────────── */
 
 const FAN = {
@@ -45,6 +44,7 @@ const TIMING = {
   hideDelay:        100,  // ms of grace after the pointer leaves
   hoverEnableDelay: 300,  // ms before single cards react, so the fan-out isn't interrupted
   fanSounds: [100, 160, 160],  // ms, one tick per card as it lands
+  expand: 600,  // ms, handoff while the spring is settling (visually "there")
 };
 
 export type CarCardSelection = { card: CarCard; index: number };
@@ -67,10 +67,9 @@ export class CarCardsComponent implements OnDestroy {
   readonly shift = signal(0);
   /** Open under the word when there isn't room above it. */
   readonly below = signal(false);
-  /** The card that is the view transition's shared element right now. */
-  readonly morphIndex = signal<number | null>(null);
-  /** Skips the fan's own transitions while a view transition owns the motion. */
-  readonly instant = signal(false);
+  readonly expandingIndex = signal<number | null>(null);
+  readonly expanding = signal(false);
+  readonly expandTransform = signal('scale(1)');
 
   readonly cardSelected = output<CarCardSelection>();
 
@@ -108,7 +107,8 @@ export class CarCardsComponent implements OnDestroy {
     this.clearTimers();
   }
 
-  onMouseEnter(): void {
+  /** Hover opens after a short delay; keyboard focus opens straight away, so Tab can reach the cards. */
+  onMouseEnter(delay = TIMING.showDelay): void {
     if (this.quiet) return;
     this.pointerInside = true;
     if (this.busy) return;
@@ -122,7 +122,7 @@ export class CarCardsComponent implements OnDestroy {
         setTimeout(() => this.soundService.playFan(i), TIMING.fanSounds[i]);
       });
       this.hoverTimeout = setTimeout(() => this.hoverEnabled.set(true), TIMING.hoverEnableDelay);
-    }, TIMING.showDelay);
+    }, delay);
   }
 
   onMouseLeave(): void {
@@ -144,40 +144,35 @@ export class CarCardsComponent implements OnDestroy {
     if (!card || this.busy || !this.visible()) return;
     this.busy = true;
     this.clearTimers();
-    this.morphIndex.set(index);
-    this.cardSelected.emit({ card, index });
+
+    // Every card's untransformed box sits at the deck's top-left (the side cards are placed
+    // with transforms), so the flight is measured from there to the window's centre.
+    const deck = this.itemRefs.get(0)!.nativeElement.parentElement!.getBoundingClientRect();
+    const x = window.innerWidth / 2 - (deck.left + FAN.cardWidth / 2);
+    const y = window.innerHeight / 2 - (deck.top + FAN.cardHeight / 2);
+    this.expandTransform.set(`translate(${x}px, ${y}px) scale(1.8)`);
+    this.expandingIndex.set(index);
+    this.expanding.set(true);
+    this.hoverEnabled.set(false);
+
+    setTimeout(() => {
+      this.visible.set(false);
+      requestAnimationFrame(() => this.cardSelected.emit({ card, index }));
+    }, TIMING.expand);
   }
 
-  /** Inside the view transition's update: the card leaves the fan for the open card. */
-  handOff(): void {
-    this.instant.set(true);
-    this.morphIndex.set(null);
+  /** The open card has closed: the fan is ready again. */
+  resetExpansion(): void {
+    this.expandingIndex.set(null);
+    this.expanding.set(false);
+    this.expandTransform.set('scale(1)');
     this.visible.set(false);
     this.hoverEnabled.set(false);
-  }
-
-  /** Inside the closing view transition's update: the fan is back, open, with the card in its slot. */
-  takeBack(index: number): void {
-    this.instant.set(true);
-    this.place();
-    this.visible.set(true);
-    this.morphIndex.set(index);
-  }
-
-  /** After a view transition: the fan's own motion takes over again. */
-  settle(): void {
-    this.instant.set(false);
-    this.morphIndex.set(null);
     this.busy = false;
-    if (this.visible()) {
-      if (this.pointerInside) this.hoverEnabled.set(true);
-      else this.fold();
-    }
   }
 
-  /** Keyboard close: focus goes back to the card that was opened, and the fan stays open. */
-  focusCard(index: number): void {
-    this.itemRefs.get(index)?.nativeElement.focus();
+  focusTrigger(): void {
+    this.triggerRef.nativeElement.focus({ preventScroll: true });
   }
 
   /** Mouse close: focus goes back to the word without opening the fan again. */

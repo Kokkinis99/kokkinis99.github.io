@@ -3,8 +3,9 @@
   class="music-card-trigger"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
-  (focus)="onMouseEnter()"
+  (focus)="onMouseEnter(0)"
   (blur)="onMouseLeave()"
+  (keydown.escape)="onEscape()"
   tabindex="0"
 >
   <ng-content />
@@ -15,11 +16,24 @@
   [class.tooltip-hover-enabled]="hoverEnabled()"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
-  role="tooltip"
+  role="group"
+  aria-label="On repeat lately"
+  (keydown.escape)="onEscape()"
   [attr.aria-hidden]="!visible()"
 >
   <div class="tooltip-item">
-    <div class="tooltip-item-inner" (mousedown)="soundService.playPress()" (click)="soundService.playRelease(); onCardClick()">
+    <div
+      class="tooltip-item-inner"
+      role="button"
+      [attr.tabindex]="visible() ? 0 : -1"
+      [attr.aria-label]="'Play ' + song().title + ' by ' + song().artist"
+      (focus)="onMouseEnter(0)"
+      (blur)="onMouseLeave()"
+      (mousedown)="soundService.playPress()"
+      (click)="soundService.playRelease(); onCardClick()"
+      (keydown.enter)="onCardClick()"
+      (keydown.space)="$event.preventDefault(); onCardClick()"
+    >
       <div class="disc-wrapper">
         <img [src]="song().imageUrl" [alt]="song().title" />
       </div>
