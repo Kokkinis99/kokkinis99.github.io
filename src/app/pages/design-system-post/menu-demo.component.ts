@@ -52,7 +52,7 @@ import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
                 }
               </span>
               <span class="text">
-                <span class="title">{{ c.title }}</span>
+                <span class="card-title">{{ c.title }}</span>
                 <span class="venue">{{ c.venue }}</span>
                 <span class="date" [class.urgent]="c.sticker">{{ c.date }}</span>
               </span>
@@ -176,13 +176,13 @@ import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
       padding: 10px;
       line-height: 1.2;
     }
-    .title,
+    .card-title,
     .venue {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .title {
+    .card-title {
       font-size: 16px;
       font-weight: 500;
     }

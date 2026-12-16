@@ -7,6 +7,7 @@ import { ContrastDemoComponent } from './contrast-demo.component';
 import { EasingDemoComponent } from './easing-demo.component';
 import { MenuDemoComponent } from './menu-demo.component';
 import { ShowDemoComponent } from './show-demo.component';
+import { OnboardingDemoComponent } from './onboarding-demo.component';
 
 @Component({
   selector: 'app-design-system-post',
@@ -19,6 +20,7 @@ import { ShowDemoComponent } from './show-demo.component';
     EasingDemoComponent,
     MenuDemoComponent,
     ShowDemoComponent,
+    OnboardingDemoComponent,
   ],
   templateUrl: './design-system-post.component.html',
   styleUrl: './design-system-post.component.scss',

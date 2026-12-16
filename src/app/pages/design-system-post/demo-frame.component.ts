@@ -17,14 +17,16 @@ export type Mode = 'light' | 'dark';
         <span class="heading-tt label">{{ label() }}</span>
         <div class="controls">
           <ng-content select="[controls]" />
-          <div class="seg" role="group" [attr.aria-label]="label() + ': values'">
-            <span class="thumb" aria-hidden="true" [style.translate]="eras.indexOf(era()) * 100 + '%'"></span>
-            @for (e of eras; track e) {
-              <button type="button" class="body-sm" [attr.aria-pressed]="era() === e" (click)="era.set(e)">
-                {{ e }}
-              </button>
-            }
-          </div>
+          @if (showEra()) {
+            <div class="seg" role="group" [attr.aria-label]="label() + ': values'">
+              <span class="thumb" aria-hidden="true" [style.translate]="eras.indexOf(era()) * 100 + '%'"></span>
+              @for (e of eras; track e) {
+                <button type="button" class="body-sm" [attr.aria-pressed]="era() === e" (click)="era.set(e)">
+                  {{ e }}
+                </button>
+              }
+            </div>
+          }
           @if (showMode()) {
             <div class="seg" role="group" [attr.aria-label]="label() + ': theme'">
               <span class="thumb" aria-hidden="true" [style.translate]="modes.indexOf(mode()) * 100 + '%'"></span>
@@ -158,6 +160,7 @@ export type Mode = 'light' | 'dark';
 export class DemoFrameComponent {
   readonly label = input.required<string>();
   readonly showMode = input(true);
+  readonly showEra = input(true);
   readonly era = model<Era>('before');
   readonly mode = model<Mode>('light');
 
