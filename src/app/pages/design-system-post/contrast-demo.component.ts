@@ -1,5 +1,6 @@
 import { Component, ElementRef, effect, inject, signal } from '@angular/core';
 import { ThemeService } from '../../core/services/theme.service';
+import { LucideAngularModule, Search } from 'lucide-angular';
 import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 import { fmt, ratio, textRatio } from './contrast';
 
@@ -8,7 +9,7 @@ type Row = { token: string; role: string; sample: string; weight: number };
 @Component({
   selector: 'app-contrast-demo',
   standalone: true,
-  imports: [DemoFrameComponent],
+  imports: [DemoFrameComponent, LucideAngularModule],
   template: `
     <app-demo-frame label="Text on every surface" [(era)]="era" [(mode)]="mode">
       <div class="scroll" tabindex="0" role="region" aria-label="Contrast table, scrolls sideways">
@@ -42,7 +43,7 @@ type Row = { token: string; role: string; sample: string; weight: number };
         </table>
       </div>
       <div class="pair">
-        <span class="field" #field>ψάξε παραστάσεις</span>
+        <span class="field" #field><i-lucide [img]="Search" [size]="18" class="icon" />ψάξε παραστάσεις, θέατρα, θεατές…</span>
         <span class="disabled" #disabled>αποθήκευση</span>
         <span class="ratio mono" [class.low]="same()">
           field vs disabled button {{ pair() }}@if (same()) { · the same grey }
@@ -129,25 +130,42 @@ type Row = { token: string; role: string; sample: string; weight: number };
     .pair .ratio {
       margin: 0;
     }
-    .field,
+    /* ui/search-box.ts: the header search, a pill with the icon inside. */
+    .field {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 16px 0 40px;
+      border-radius: 999px;
+      background: var(--field);
+      color: var(--placeholder);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .icon {
+      position: absolute;
+      left: 14px;
+      color: var(--ink-soft);
+    }
+    @media (pointer: coarse) {
+      .field {
+        height: 44px;
+        font-size: 16px;
+      }
+    }
+    /* appButton, disabled */
     .disabled {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
-      padding: 0 18px;
-      font-size: 15px;
-    }
-    .field {
-      min-width: 190px;
-      border-radius: 12px;
-      background: var(--field);
-      color: var(--placeholder);
-    }
-    .disabled {
+      padding: 0 22px;
       border-radius: 999px;
       background: var(--disabled-bg);
       color: var(--disabled-fg);
+      font-size: 16px;
       font-weight: 600;
+      line-height: 1.2;
     }
     @media (max-width: 560px) {
       table {
@@ -169,9 +187,6 @@ type Row = { token: string; role: string; sample: string; weight: number };
       .pair {
         padding: 12px;
       }
-      .field {
-        min-width: 0;
-      }
     }
     .sr {
       position: absolute;
@@ -184,6 +199,7 @@ type Row = { token: string; role: string; sample: string; weight: number };
 })
 export class ContrastDemoComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly Search = Search;
 
   readonly era = signal<Era>('before');
   readonly mode = signal<Mode>(inject(ThemeService).theme());
@@ -193,7 +209,7 @@ export class ContrastDemoComponent {
     { token: 'ink-muted', role: 'secondary text', sample: 'Θέατρο Αλκμήνη · έως 13 Ιαν', weight: 400 },
     { token: 'placeholder', role: 'placeholder', sample: 'ψάξε παραστάσεις, θέατρα', weight: 400 },
     { token: 'urgent-text', role: 'urgent dates', sample: 'τελευταία αύριο', weight: 600 },
-    { token: 'error', role: 'errors', sample: 'Δεν αποθηκεύτηκε.', weight: 600 },
+    { token: 'error', role: 'errors', sample: 'Δεν αποθηκεύτηκε. Δοκίμασε ξανά.', weight: 500 },
   ];
 
   private readonly ratios = signal<Record<string, number>>({});

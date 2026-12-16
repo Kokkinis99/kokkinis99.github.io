@@ -2,22 +2,24 @@ import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { ThemeService } from '../../core/services/theme.service';
 import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 
-type Curve = { name: string; bezier: string };
+type Curve = { name: string; bezier: string; uses?: number };
 
+// The 13 distinct curves the motion tokens replaced, with how many places used each
+// (counted from the paraskinio commit that brought in --ease-*).
 const BEFORE: Curve[] = [
-  { name: 'ease-out', bezier: '0.23, 1, 0.32, 1' },
-  { name: 'ease-out, again', bezier: '0.22, 1, 0.36, 1' },
-  { name: 'toast ease-out', bezier: '0.165, 0.84, 0.44, 1' },
-  { name: 'another ease-out', bezier: '0.2, 0.8, 0.2, 1' },
-  { name: 'one more', bezier: '0.2, 0, 0, 1' },
-  { name: 'drawer', bezier: '0.32, 0.72, 0, 1' },
-  { name: 'in-out', bezier: '0.65, 0, 0.35, 1' },
-  { name: 'ease-in', bezier: '0.55, 0, 1, 0.45' },
-  { name: 'ease-in, again', bezier: '0.4, 0, 1, 1' },
-  { name: 'bounce 1.4', bezier: '0.34, 1.4, 0.64, 1' },
-  { name: 'bounce 1.45', bezier: '0.34, 1.45, 0.64, 1' },
-  { name: 'bounce 1.5', bezier: '0.34, 1.5, 0.64, 1' },
-  { name: 'bounce 1.56', bezier: '0.34, 1.56, 0.64, 1' },
+  { name: '0.23, 1, 0.32, 1', bezier: '0.23, 1, 0.32, 1', uses: 18 },
+  { name: '0.22, 1, 0.36, 1', bezier: '0.22, 1, 0.36, 1', uses: 7 },
+  { name: '0.32, 0.72, 0, 1', bezier: '0.32, 0.72, 0, 1', uses: 5 },
+  { name: '0.65, 0, 0.35, 1', bezier: '0.65, 0, 0.35, 1', uses: 4 },
+  { name: '0.165, 0.84, 0.44, 1', bezier: '0.165, 0.84, 0.44, 1', uses: 4 },
+  { name: '0.2, 0.8, 0.2, 1', bezier: '0.2, 0.8, 0.2, 1', uses: 2 },
+  { name: '0.2, 0, 0, 1', bezier: '0.2, 0, 0, 1', uses: 1 },
+  { name: '0.55, 0, 1, 0.45', bezier: '0.55, 0, 1, 0.45', uses: 1 },
+  { name: '0.4, 0, 1, 1', bezier: '0.4, 0, 1, 1', uses: 1 },
+  { name: '0.34, 1.4, 0.64, 1', bezier: '0.34, 1.4, 0.64, 1', uses: 1 },
+  { name: '0.34, 1.45, 0.64, 1', bezier: '0.34, 1.45, 0.64, 1', uses: 1 },
+  { name: '0.34, 1.5, 0.64, 1', bezier: '0.34, 1.5, 0.64, 1', uses: 1 },
+  { name: '0.34, 1.56, 0.64, 1', bezier: '0.34, 1.56, 0.64, 1', uses: 2 },
 ];
 const AFTER: Curve[] = [
   { name: '--ease-out', bezier: '0.23, 1, 0.32, 1' },
@@ -38,12 +40,13 @@ const AFTER: Curve[] = [
         @for (c of curves(); track c.name + era()) {
           <button type="button" class="row" (click)="play($index)" [attr.aria-label]="'Play ' + c.name">
             <span class="name">{{ c.name }}</span>
+            <span class="uses">{{ c.uses ? '×' + c.uses : '' }}</span>
             <span class="track"><span class="dot" [attr.data-i]="$index"></span></span>
           </button>
         }
       </div>
       <span caption>
-        Press play, or a single row. Plays even with reduced motion on, since pressing it is asking for it.
+        Press play, or a single row. Before, each curve is listed with how many places used it. Plays even with reduced motion on, since pressing it is asking for it.
         Thirteen curves became five; the four bounces and the five ease-outs were each one curve in practice.
       </span>
     </app-demo-frame>
@@ -55,7 +58,7 @@ const AFTER: Curve[] = [
     }
     .row {
       display: grid;
-      grid-template-columns: 9.5rem 1fr;
+      grid-template-columns: 10rem 2rem 1fr;
       align-items: center;
       gap: 12px;
       min-height: 32px;
@@ -85,6 +88,11 @@ const AFTER: Curve[] = [
       font-size: 12px;
       color: var(--ink-muted);
     }
+    .uses {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
     .track {
       position: relative;
       height: 14px;
@@ -93,7 +101,11 @@ const AFTER: Curve[] = [
     }
     @media (max-width: 560px) {
       .row {
-        grid-template-columns: 7.25rem 1fr;
+        grid-template-columns: 8.75rem 1.75rem 1fr;
+        gap: 8px;
+      }
+      .name {
+        font-size: 11px;
       }
     }
     .dot {
