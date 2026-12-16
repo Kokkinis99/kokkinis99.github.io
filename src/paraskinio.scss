@@ -59,6 +59,7 @@
 }
 
 .px[data-mode='dark'] {
+  --shade: 0 0 0;
   --violet-text: oklch(0.68 0.17 285);
   --ink: oklch(0.953 0 0);
   --ink-muted: oklch(0.723 0 0);
@@ -95,4 +96,11 @@
   --sticker-white: var(--card);
   --shadow-2: 0 2px 5px rgb(0 0 0 / 0.16);
   --shadow-3: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.14);
+}
+
+// Icons sit in a flex box, like paraskinio's app-icon. Lucide's wrapper is inline, which puts the
+// svg on the text baseline and lifts it above the middle of a button.
+.px i-lucide {
+  display: inline-flex;
+  flex: 0 0 auto;
 }
