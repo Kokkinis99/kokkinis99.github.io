@@ -21,6 +21,8 @@ import {
 } from '../../shared/components/car-cards/car-cards.component';
 import { MovieCardsComponent } from '../../shared/components/movie-cards/movie-cards.component';
 import { ExpandedCardComponent } from '../../shared/components/expanded-card/expanded-card.component';
+import { MusicPlayerComponent } from '../../shared/components/music-player/music-player.component';
+import { SONG } from '../../shared/components/music-card/music-card.component';
 import { MoodTuneDialogComponent } from '../../shared/components/mood-tune-dialog/mood-tune-dialog.component';
 import { MusicCardComponent } from '../../shared/components/music-card/music-card.component';
 import { BlogPostDialogComponent } from '../../shared/components/blog-post-dialog/blog-post-dialog.component';
@@ -39,6 +41,7 @@ import { HOME_POSTS, HOME_PROJECTS, Project } from './home.data';
     MovieCardsComponent,
     ExpandedCardComponent,
     MoodTuneDialogComponent,
+    MusicPlayerComponent,
     MusicCardComponent,
     BlogPostDialogComponent,
     MobileFallbackComponent,
@@ -64,12 +67,16 @@ export class HomeComponent {
   private readonly expandedCardBackdrop = signal(false);
   private readonly moodTuneBackdrop = signal(false);
   private readonly blogPostBackdrop = signal(false);
+  readonly musicPlayerOpen = signal(false);
+  readonly musicPlayerBackdrop = signal(false);
+  readonly song = SONG;
 
   readonly anyModalOpen = computed(
     () =>
       this.expandedCardBackdrop() ||
       this.moodTuneBackdrop() ||
-      this.blogPostBackdrop()
+      this.blogPostBackdrop() ||
+      this.musicPlayerBackdrop()
   );
 
   readonly moonIcon = Moon;
@@ -108,6 +115,11 @@ export class HomeComponent {
   onExpandedCardClosed(): void {
     this.expandedCard.set(null);
     this.carCardsRef?.resetExpansion();
+  }
+
+  openMusicPlayer(): void {
+    this.musicPlayerOpen.set(true);
+    this.musicPlayerBackdrop.set(true);
   }
 
   openMoodTuneDialog(): void {

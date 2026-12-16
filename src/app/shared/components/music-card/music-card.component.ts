@@ -1,15 +1,18 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, output, signal } from "@angular/core";
 import { SoundService } from "../../../core/services/sound.service";
+import { Song, prefetchSong } from "../music-player/music-player.component";
 
 /**
  * The song on the «music» card, picked by hand. It used to come live from Last.fm, which since
- * December 2026 refuses every API call unless the key's owner pays for Pro. Change it here.
+ * December 2026 refuses every API call unless the key's owner pays for Pro. Change it here, and
+ * put the audio file in public/music.
  */
-const SONG = {
+export const SONG: Song & { lastPlayed: string } = {
   title: 'Στη πόλη',
   artist: 'Psychobreak Punk',
   lastPlayed: 'On repeat lately',
   imageUrl: 'https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029c7bc3de221321843b41fb0e',
+  audioUrl: '/music/sti-poli.mp3',
   trackUrl: 'https://open.spotify.com/track/2hkg7wC1SHbQ97tsRJuXne',
 };
 
@@ -22,6 +25,7 @@ export class MusicCardComponent {
   readonly soundService = inject(SoundService);
 
   readonly song = signal(SONG);
+  readonly playerRequested = output<void>();
 
   readonly visible = signal(false);
   readonly hoverEnabled = signal(false);
@@ -29,7 +33,6 @@ export class MusicCardComponent {
   private readonly showDelay = 150;
   private readonly hideDelay = 100;
   private readonly hoverEnableDelay = 300;
-  private readonly pressDuration = 100;
   private showTimeout: ReturnType<typeof setTimeout> | null = null;
   private hideTimeout: ReturnType<typeof setTimeout> | null = null;
   private hoverTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -46,6 +49,7 @@ export class MusicCardComponent {
     this.showTimeout = setTimeout(() => {
       this.visible.set(true);
       this.soundService.playOpen();
+      prefetchSong(SONG.audioUrl);
       this.hoverTimeout = setTimeout(() => {
         this.hoverEnabled.set(true);
       }, this.hoverEnableDelay);
@@ -86,8 +90,11 @@ export class MusicCardComponent {
   }
 
   onCardClick(): void {
-    setTimeout(() => {
-      window.open(this.song().trackUrl, '_blank');
-    }, this.pressDuration);
+    // Opened straight from the click, so the player's audio counts as started by the visitor.
+    this.clearShowTimeout();
+    this.clearHoverTimeout();
+    this.visible.set(false);
+    this.hoverEnabled.set(false);
+    this.playerRequested.emit();
   }
 }

@@ -1,0 +1,63 @@
+<div
+  class="backdrop"
+  [class.ready]="panelReady()"
+  [class.closing]="closing()"
+  (click)="close()"
+  aria-hidden="true"
+></div>
+
+<div
+  class="panel"
+  [class.ready]="panelReady()"
+  [class.closing]="closing()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="song().title + ' by ' + song().artist"
+>
+  <div
+    class="deck"
+    [class.scratching]="scratching()"
+    tabindex="0"
+    role="group"
+    aria-label="Record. Drag it to scratch; arrow keys skip 5 seconds."
+    (pointerdown)="onGrab($event)"
+    (pointermove)="onDrag($event)"
+    (pointerup)="onRelease()"
+    (pointercancel)="onRelease()"
+    (keydown)="onPlatterKey($event)"
+  >
+    <div class="platter" #platter>
+      <img class="label" [src]="song().imageUrl" alt="" draggable="false" />
+    </div>
+    <span class="spindle"></span>
+  </div>
+
+  <div class="side">
+    <div class="meta">
+      <span class="title heading-sm">{{ song().title }}</span>
+      <span class="artist body-sm">{{ song().artist }}</span>
+    </div>
+
+    <div class="controls">
+      <button
+        type="button"
+        class="play"
+        [disabled]="!ready()"
+        [attr.aria-label]="!ready() ? 'Loading' : playing() ? 'Pause' : 'Play'"
+        (click)="togglePlay()"
+      >
+        <i-lucide [img]="playing() ? pauseIcon : playIcon" [size]="16" />
+      </button>
+      <span class="time body-sm">
+        @if (ready()) {
+          {{ time(elapsed()) }} / {{ time(duration()) }}
+        } @else {
+          Loading…
+        }
+      </span>
+    </div>
+
+    <p class="hint body-sm">Grab the record to scratch.</p>
+    <a class="spotify body-sm" [href]="song().trackUrl" target="_blank" rel="noopener">Listen on Spotify</a>
+  </div>
+</div>
