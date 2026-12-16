@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, ViewChild } from '@angular/core';
+import { ApplicationRef, Component, computed, inject, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   LucideAngularModule,
@@ -17,6 +17,7 @@ import { ProjectCardComponent } from '../../shared/components/project-card/proje
 import { GymTooltipComponent } from '../../shared/components/gym-tooltip/gym-tooltip.component';
 import {
   CarCard,
+  CarCardSelection,
   CarCardsComponent,
 } from '../../shared/components/car-cards/car-cards.component';
 import { MovieCardsComponent } from '../../shared/components/movie-cards/movie-cards.component';
@@ -56,6 +57,9 @@ export class HomeComponent {
   readonly soundService = inject(SoundService);
 
   @ViewChild(CarCardsComponent) carCardsRef!: CarCardsComponent;
+  @ViewChild(MusicCardComponent) musicCardRef!: MusicCardComponent;
+  private readonly appRef = inject(ApplicationRef);
+  private expandedIndex = 0;
 
   readonly theme = this.themeService.theme;
   readonly themeIconAnimating = signal(false);
@@ -103,18 +107,44 @@ export class HomeComponent {
     this.router.navigate(['/resume']);
   }
 
-  onCarCardSelected(card: CarCard): void {
-    this.expandedCard.set(card);
-    this.expandedCardBackdrop.set(true);
+  /** The fan card morphs into the open card: one view transition, the card handed over inside it. */
+  onCarCardSelected({ card, index }: CarCardSelection): void {
+    this.appRef.tick(); // paint the card's transition name before the old state is captured
+    this.expandedIndex = index;
+    this.morph(() => {
+      this.carCardsRef.handOff();
+      this.expandedCard.set(card);
+      this.expandedCardBackdrop.set(true);
+    }).then(() => this.carCardsRef.settle());
   }
 
-  onExpandedCardClosingStarted(): void {
-    this.expandedCardBackdrop.set(false);
+  /** And back: the open card morphs into its slot in the fan. */
+  closeExpandedCard(viaKeyboard: boolean): void {
+    if (!this.expandedCard()) return;
+    const index = this.expandedIndex;
+    this.morph(() => {
+      this.expandedCard.set(null);
+      this.expandedCardBackdrop.set(false);
+      this.carCardsRef.takeBack(index);
+    }).then(() => {
+      // Focus goes back where it came from: the card for keyboard users, the word otherwise.
+      if (viaKeyboard) this.carCardsRef.focusCard(index);
+      this.carCardsRef.settle();
+      if (!viaKeyboard) this.carCardsRef.focusTriggerQuietly();
+    });
   }
 
-  onExpandedCardClosed(): void {
-    this.expandedCard.set(null);
-    this.carCardsRef?.resetExpansion();
+  private morph(update: () => void): Promise<void> {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce) {
+      update();
+      return Promise.resolve();
+    }
+    const transition = document.startViewTransition(() => {
+      update();
+      this.appRef.tick();
+    });
+    return transition.finished;
   }
 
   openMusicPlayer(): void {

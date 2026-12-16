@@ -263,3 +263,32 @@ button {
     animation: none;
   }
 }
+
+/*
+ * Car card → open card. The page hands the card to a view transition; the card and its
+ * photo morph with the site's spring while the rest of the page crossfades.
+ */
+::view-transition-group(car-card),
+::view-transition-group(car-card-image) {
+  animation-duration: var(--ease-duration);
+  animation-timing-function: var(--ease-spring);
+}
+
+::view-transition-old(car-card) {
+  animation-duration: 150ms;
+}
+
+::view-transition-new(car-card) {
+  animation-duration: 300ms;
+}
+
+::view-transition-old(car-card-image),
+::view-transition-new(car-card-image) {
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 250ms;
+}

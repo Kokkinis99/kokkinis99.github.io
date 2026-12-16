@@ -88,15 +88,14 @@
   <app-music-player
     [song]="song"
     (closingStarted)="musicPlayerBackdrop.set(false)"
-    (closed)="musicPlayerOpen.set(false)"
+    (closed)="musicPlayerOpen.set(false); musicCardRef.focusQuietly()"
   />
 }
 
 @if (expandedCard()) {
   <app-expanded-card
     [card]="expandedCard()!"
-    (closingStarted)="onExpandedCardClosingStarted()"
-    (closed)="onExpandedCardClosed()"
+    (closeRequested)="closeExpandedCard($event)"
   />
 }
 

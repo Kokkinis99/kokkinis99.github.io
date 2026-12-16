@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LucideAngularModule, Pause, Play } from 'lucide-angular';
+import { LucideAngularModule, Pause, Play, X } from 'lucide-angular';
 import { SoundService } from '../../../core/services/sound.service';
 
 export type Song = {
@@ -105,6 +105,7 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
 
   readonly playIcon = Play;
   readonly pauseIcon = Pause;
+  readonly closeIcon = X;
 
   private readonly platter = viewChild.required<ElementRef<HTMLElement>>('platter');
 
@@ -121,7 +122,12 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.soundService.playOpen();
-    requestAnimationFrame(() => this.panelReady.set(true));
+    requestAnimationFrame(() => {
+      this.panelReady.set(true);
+      // Focus moves into the player, onto the record: Space plays, arrows skip. (The play button
+      // is disabled until the song has loaded, and a disabled button can't take focus.)
+      this.platter().nativeElement.parentElement?.focus({ preventScroll: true });
+    });
     this.load();
   }
 

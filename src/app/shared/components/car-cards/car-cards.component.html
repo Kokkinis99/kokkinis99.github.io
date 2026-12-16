@@ -13,31 +13,34 @@
 <div
   class="tooltip"
   [class.tooltip-visible]="visible()"
-  [class.tooltip-align-left]="alignLeft()"
-  [class.tooltip-align-right]="alignRight()"
-  [class.tooltip-expanding]="expanding()"
+  [class.tooltip-below]="below()"
+  [class.tooltip-hover-enabled]="hoverEnabled()"
+  [class.instant]="instant()"
+  [style.--shift.px]="shift()"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
-  role="menu"
+  (keydown.escape)="onEscape()"
   [attr.aria-hidden]="!visible()"
 >
   @for (carCard of carCards(); track carCard.title; let i = $index) {
     <div
+      #item
       class="tooltip-item"
-      [class.tooltip-item-selected]="expandingIndex() === i"
-      [class.tooltip-item-sibling]="expandingIndex() !== null && expandingIndex() !== i"
-      [class.tooltip-item-expanding]="expanding()"
-      [style.--expand-transform]="expandingIndex() === i ? expandTransform() : 'scale(1)'"
+      [style.view-transition-name]="morphIndex() === i ? 'car-card' : null"
       (mouseenter)="onCardMouseEnter()"
       (mousedown)="soundService.playPress()"
-      (click)="soundService.playRelease(); onCardClick(i, $event)"
-      role="menuitem"
-      tabindex="0"
+      (click)="soundService.playRelease(); select(i)"
+      (keydown.enter)="select(i)"
+      (keydown.space)="$event.preventDefault(); select(i)"
+      (focus)="onMouseEnter()"
+      (blur)="onMouseLeave()"
+      role="button"
+      [attr.tabindex]="visible() ? 0 : -1"
+      [attr.aria-label]="'Read: ' + carCard.title"
     >
       <div
         class="tooltip-image"
-        role="img"
-        [attr.aria-label]="carCard.title"
+        [style.view-transition-name]="morphIndex() === i ? 'car-card-image' : null"
         [style.background-image]="'url(' + carCard.image + ')'"
       ></div>
       <div class="tooltip-content">

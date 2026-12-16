@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from "@angular/core";
+import { Component, ElementRef, inject, output, signal, viewChild } from "@angular/core";
 import { SoundService } from "../../../core/services/sound.service";
 import { Song, prefetchSong } from "../music-player/music-player.component";
 
@@ -26,6 +26,7 @@ export class MusicCardComponent {
 
   readonly song = signal(SONG);
   readonly playerRequested = output<void>();
+  private readonly trigger = viewChild.required<ElementRef<HTMLElement>>("trigger");
 
   readonly visible = signal(false);
   readonly hoverEnabled = signal(false);
@@ -43,7 +44,17 @@ export class MusicCardComponent {
     this.clearHoverTimeout();
   }
 
+  private quiet = false;
+
+  /** After the player closes: focus back on the word, without opening the card again. */
+  focusQuietly(): void {
+    this.quiet = true;
+    this.trigger().nativeElement.focus({ preventScroll: true });
+    this.quiet = false;
+  }
+
   onMouseEnter(): void {
+    if (this.quiet) return;
     this.clearHideTimeout();
     if (this.visible()) return;
     this.showTimeout = setTimeout(() => {

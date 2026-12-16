@@ -1,35 +1,56 @@
-<div
-  class="expanded-card-backdrop"
-  [class.expanded-card-backdrop-visible]="ready()"
-  [class.expanded-card-backdrop-closing]="closing()"
-  (click)="close()"
-></div>
+<div class="backdrop" (click)="close()"></div>
 
 <div
-  class="expanded-card"
-  [class.expanded-card-ready]="ready()"
-  [class.expanded-card-closing]="closing()"
+  #panel
+  class="card"
+  [class.grabbing]="grabbing()"
+  [class.releasing]="releasing()"
+  [class.sized]="size() !== null"
+  [style.width.px]="size()?.w"
+  [style.height.px]="size()?.h"
+  style="view-transition-name: car-card"
   role="dialog"
   aria-modal="true"
+  tabindex="-1"
+  [attr.aria-label]="card().title"
+  (animationend)="releasing.set(false)"
 >
-  <div
-    class="expanded-card-image"
-    role="img"
-    [attr.aria-label]="card().title"
-    [style.background-image]="'url(' + card().image + ')'"
-  ></div>
-  @if (ready() && card().image2) {
-    <div class="expanded-card-image image-2" role="img" [attr.aria-label]="card().title" [style.background-image]="'url(' + card().image2 + ')'" ></div>
-  }
-  <div class="expanded-card-content">
-    <span class="expanded-card-title heading-sm">{{ card().title }}</span>
-    @if (ready()) {
-      <p class="expanded-card-description body-sm">
-        {{ card().description }}
-      </p>
-      <p class="expanded-card-content-text body-sm">
-        {{ card().content }}
-      </p>
+  <div class="inner">
+  <div class="media" [class.single]="!card().image2">
+    <div
+      class="photo"
+      style="view-transition-name: car-card-image"
+      role="img"
+      [attr.aria-label]="card().title"
+      [style.background-image]="'url(' + card().image + ')'"
+    ></div>
+    @if (card().image2) {
+      <div
+        class="photo photo-2"
+        role="img"
+        [attr.aria-label]="card().title"
+        [style.background-image]="'url(' + card().image2 + ')'"
+      ></div>
     }
   </div>
+
+  <div class="content">
+    <span class="card-title heading-sm">{{ card().title }}</span>
+    <p class="description body-sm">{{ card().description }}</p>
+    <p class="text body-sm">{{ card().content }}</p>
+  </div>
+  </div>
+
+  <button type="button" class="close" aria-label="Close" (click)="close($event.detail === 0)">
+    <i-lucide [img]="closeIcon" [size]="14" />
+  </button>
+
+  <div
+    class="grip"
+    aria-hidden="true"
+    (pointerdown)="onGrip($event)"
+    (pointermove)="onGripMove($event)"
+    (pointerup)="onGripRelease()"
+    (pointercancel)="onGripRelease()"
+  ></div>
 </div>

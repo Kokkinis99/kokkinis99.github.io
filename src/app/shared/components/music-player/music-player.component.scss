@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 14px 20px 14px 14px;
+  padding: 14px 44px 14px 14px;
   border-radius: 12px;
   background: var(--color-card-bg);
   border: 1px solid var(--color-card-border);
@@ -127,7 +127,36 @@
   gap: 10px;
 }
 
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-hover);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -8px; // 44px to hit
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text-secondary);
+    outline-offset: 2px;
+  }
+}
+
 .play {
+  position: relative;
+  touch-action: manipulation;
   display: grid;
   place-items: center;
   width: 36px;
@@ -138,6 +167,13 @@
   color: var(--color-text);
   cursor: pointer;
   transition: scale var(--duration-fast) var(--ease-out-quart);
+
+  // 36px to see, 44px to hit.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
 
   &:active:not(:disabled) {
     scale: 0.92;
@@ -167,8 +203,10 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 
-  &:hover {
-    color: var(--color-text);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-text);
+    }
   }
 }
 

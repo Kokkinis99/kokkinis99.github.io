@@ -32,9 +32,13 @@
     <span class="spindle"></span>
   </div>
 
+  <button type="button" class="close" aria-label="Close player" (click)="close()">
+    <i-lucide [img]="closeIcon" [size]="14" />
+  </button>
+
   <div class="side">
     <div class="meta">
-      <span class="title heading-sm">{{ song().title }}</span>
+      <span class="song-title heading-sm">{{ song().title }}</span>
       <span class="artist body-sm">{{ song().artist }}</span>
     </div>
 

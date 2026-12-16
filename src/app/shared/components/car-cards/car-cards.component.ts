@@ -5,8 +5,10 @@ import {
   inject,
   OnDestroy,
   output,
+  QueryList,
   signal,
-  ViewChild
+  ViewChild,
+  ViewChildren
 } from "@angular/core";
 import { CAR_CARD_BLOG_POSTS } from "../expanded-card/car-card-blog-posts/car-card-blog-post";
 import { SoundService } from "../../../core/services/sound.service";
@@ -22,17 +24,30 @@ export interface CarCard {
 /* ─────────────────────────────────────────────────────────
  * ANIMATION STORYBOARD
  *
- *    0ms   hover → cards fan out (existing behavior)
- *  click   user clicks a card
- *    0ms   everything happens at once:
- *          - siblings fade out (250ms ease-out)
- *          - selected card centers + scales up (750ms soft spring)
- *  600ms   handoff to expanded card (spring is ~96% settled)
+ *  hover   +150ms   the deck rises, then the side cards fan out (CSS)
+ *  click            the card is tagged `car-card`; the page hands it to a
+ *                   view transition, which morphs it into the open card
+ *                   (sizes, corners, image) while everything else crossfades
+ *  close            the open card morphs back into its slot in the fan,
+ *                   then the fan folds away unless the pointer is on it
  * ───────────────────────────────────────────────────────── */
 
-const TIMING = {
-  expand: 600, // handoff while spring is settling (visually "there")
+const FAN = {
+  cardWidth:  180,  // px, the middle card
+  cardHeight: 220,  // px
+  gap:         12,  // px between the word and the deck
+  halfReach:  240,  // px from the deck's centre to the far edge of a hovered, tilted side card
+  edgeMargin:  16,  // px kept clear of the window's edge
 };
+
+const TIMING = {
+  showDelay:        150,  // ms of hover before the deck opens
+  hideDelay:        100,  // ms of grace after the pointer leaves
+  hoverEnableDelay: 300,  // ms before single cards react, so the fan-out isn't interrupted
+  fanSounds: [100, 160, 160],  // ms, one tick per card as it lands
+};
+
+export type CarCardSelection = { card: CarCard; index: number };
 
 @Component({
   selector: 'app-car-cards',
@@ -44,24 +59,24 @@ export class CarCardsComponent implements OnDestroy {
   readonly soundService = inject(SoundService);
 
   @ViewChild('trigger') triggerRef!: ElementRef<HTMLSpanElement>;
+  @ViewChildren('item') itemRefs!: QueryList<ElementRef<HTMLElement>>;
 
   readonly visible = signal(false);
-  readonly alignLeft = signal(false);
-  readonly alignRight = signal(false);
   readonly hoverEnabled = signal(false);
-  readonly expandingIndex = signal<number | null>(null);
-  readonly expanding = signal(false);
-  readonly expandTransform = signal<string>('scale(1)');
+  /** Horizontal nudge that keeps the whole fan inside the window. */
+  readonly shift = signal(0);
+  /** Open under the word when there isn't room above it. */
+  readonly below = signal(false);
+  /** The card that is the view transition's shared element right now. */
+  readonly morphIndex = signal<number | null>(null);
+  /** Skips the fan's own transitions while a view transition owns the motion. */
+  readonly instant = signal(false);
 
-  readonly cardSelected = output<CarCard>();
+  readonly cardSelected = output<CarCardSelection>();
 
-  private readonly cardWidth = 180;
-  private readonly cardHeight = 220;
-  private readonly tooltipWidth = 400;
-  private readonly edgeMargin = 16;
-  private readonly showDelay = 150;
-  private readonly hideDelay = 100;
-  private readonly hoverEnableDelay = 300;
+  private pointerInside = false;
+  private quiet = false;
+  private busy = false;
   private showTimeout: ReturnType<typeof setTimeout> | null = null;
   private hideTimeout: ReturnType<typeof setTimeout> | null = null;
   private hoverTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -90,168 +105,130 @@ export class CarCardsComponent implements OnDestroy {
   ]);
 
   ngOnDestroy(): void {
-    this.clearShowTimeout();
-    this.clearHideTimeout();
-    this.clearHoverTimeout();
+    this.clearTimers();
   }
 
   onMouseEnter(): void {
-    if (this.expanding()) return;
-    this.clearHideTimeout();
+    if (this.quiet) return;
+    this.pointerInside = true;
+    if (this.busy) return;
+    this.clearTimeout('hide');
     if (this.visible()) return;
     this.showTimeout = setTimeout(() => {
-      this.calculatePosition();
+      this.place();
       this.visible.set(true);
       this.soundService.playOpen();
-      const fanDelays = [100, 160, 160];
       this.carCards().forEach((_, i) => {
-        setTimeout(() => this.soundService.playFan(i), fanDelays[i]);
+        setTimeout(() => this.soundService.playFan(i), TIMING.fanSounds[i]);
       });
-      this.hoverTimeout = setTimeout(() => {
-        this.hoverEnabled.set(true);
-      }, this.hoverEnableDelay);
-    }, this.showDelay);
+      this.hoverTimeout = setTimeout(() => this.hoverEnabled.set(true), TIMING.hoverEnableDelay);
+    }, TIMING.showDelay);
   }
 
   onMouseLeave(): void {
-    if (this.expanding()) return;
-    this.clearShowTimeout();
-    this.clearHideTimeout();
+    this.pointerInside = false;
+    if (this.busy) return;
+    this.clearTimeout('show');
+    this.clearTimeout('hide');
     if (!this.visible()) return;
-    this.hideTimeout = setTimeout(() => {
-      this.visible.set(false);
-      this.hoverEnabled.set(false);
-      this.clearHoverTimeout();
-      this.soundService.playClose();
-    }, this.hideDelay);
+    this.hideTimeout = setTimeout(() => this.fold(), TIMING.hideDelay);
   }
 
   onCardMouseEnter(): void {
-    if (!this.hoverEnabled() || this.expanding()) return;
+    if (!this.hoverEnabled() || this.busy) return;
     this.soundService.playWoosh();
   }
 
-  onCardClick(index: number, event: MouseEvent): void {
-    if (this.expanding()) return;
-
+  select(index: number): void {
     const card = this.carCards()[index];
-    if (!card) return;
-
-    const cardEl = event.currentTarget as HTMLElement;
-    const rect = cardEl.getBoundingClientRect();
-    
-    // Current visual center of the card
-    const currentCenterX = rect.left + rect.width / 2;
-    const currentCenterY = rect.top + rect.height / 2;
-    
-    // Target: viewport center
-    const targetX = window.innerWidth / 2;
-    const targetY = window.innerHeight / 2;
-    
-    // The CSS will reset left/right/top to 0, which moves the card.
-    // We need to account for this shift in our translate.
-    // 
-    // For side cards, they have left:-80px or right:-80px positioning.
-    // When reset to left:0, the card shifts.
-    // 
-    // Actually, let's calculate from where the card's TOP-LEFT will be
-    // after the position reset, then translate from there.
-    //
-    // The card's original position (before any transform/positioning):
-    // - nth-of-type(1): left:0, top:0 (relative to tooltip)
-    // - nth-of-type(2): left:0, top:0 (absolute, but left:-80px was applied)
-    // - nth-of-type(3): right:0, top:0 (absolute, but right:-80px was applied)
-    //
-    // After reset to left:0, top:0, all cards are at tooltip's origin.
-    // The tooltip itself is positioned relative to the trigger.
-    
-    // Get the tooltip container's position
-    const tooltip = cardEl.parentElement;
-    if (!tooltip) return;
-    
-    const tooltipRect = tooltip.getBoundingClientRect();
-    
-    // After reset, card top-left will be at tooltip's top-left
-    // Card center will be at tooltip origin + half card dimensions
-    const resetCenterX = tooltipRect.left + this.cardWidth / 2;
-    const resetCenterY = tooltipRect.top + this.cardHeight / 2;
-    
-    // Translate from reset position to viewport center
-    const translateX = targetX - resetCenterX;
-    const translateY = targetY - resetCenterY;
-
-    const transform = `translate(${translateX}px, ${translateY}px) scale(1.8)`;
-    this.expandTransform.set(transform);
-    this.expandingIndex.set(index);
-    this.expanding.set(true);
-
-    setTimeout(() => {
-      this.visible.set(false);
-      requestAnimationFrame(() => {
-        this.cardSelected.emit(card);
-      });
-    }, TIMING.expand);
+    if (!card || this.busy || !this.visible()) return;
+    this.busy = true;
+    this.clearTimers();
+    this.morphIndex.set(index);
+    this.cardSelected.emit({ card, index });
   }
 
-  resetExpansion(): void {
-    this.expandingIndex.set(null);
-    this.expanding.set(false);
-    this.expandTransform.set('scale(1)');
+  /** Inside the view transition's update: the card leaves the fan for the open card. */
+  handOff(): void {
+    this.instant.set(true);
+    this.morphIndex.set(null);
     this.visible.set(false);
+    this.hoverEnabled.set(false);
   }
 
+  /** Inside the closing view transition's update: the fan is back, open, with the card in its slot. */
+  takeBack(index: number): void {
+    this.instant.set(true);
+    this.place();
+    this.visible.set(true);
+    this.morphIndex.set(index);
+  }
 
-  private clearShowTimeout(): void {
-    if (this.showTimeout) {
-      clearTimeout(this.showTimeout);
-      this.showTimeout = null;
+  /** After a view transition: the fan's own motion takes over again. */
+  settle(): void {
+    this.instant.set(false);
+    this.morphIndex.set(null);
+    this.busy = false;
+    if (this.visible()) {
+      if (this.pointerInside) this.hoverEnabled.set(true);
+      else this.fold();
     }
   }
 
-  private clearHideTimeout(): void {
-    if (this.hideTimeout) {
-      clearTimeout(this.hideTimeout);
-      this.hideTimeout = null;
-    }
+  /** Keyboard close: focus goes back to the card that was opened, and the fan stays open. */
+  focusCard(index: number): void {
+    this.itemRefs.get(index)?.nativeElement.focus();
   }
 
-  private clearHoverTimeout(): void {
-    if (this.hoverTimeout) {
-      clearTimeout(this.hoverTimeout);
-      this.hoverTimeout = null;
-    }
+  /** Mouse close: focus goes back to the word without opening the fan again. */
+  focusTriggerQuietly(): void {
+    this.quiet = true;
+    this.triggerRef.nativeElement.focus({ preventScroll: true });
+    this.quiet = false;
   }
 
-  private calculatePosition(): void {
+  onEscape(): void {
+    if (this.busy || !this.visible()) return;
+    this.fold();
+    this.focusTriggerQuietly();
+  }
+
+  private fold(): void {
+    this.visible.set(false);
+    this.hoverEnabled.set(false);
+    this.clearTimeout('hover');
+    this.soundService.playClose();
+  }
+
+  /** Centres the fan on the word, then slides it just enough to keep every card on screen. */
+  private place(): void {
     if (!this.triggerRef) return;
+    const word = this.triggerRef.nativeElement.getBoundingClientRect();
+    const centre = word.left + word.width / 2;
+    const min = FAN.edgeMargin + FAN.halfReach;
+    const max = window.innerWidth - FAN.edgeMargin - FAN.halfReach;
+    const target = min > max ? window.innerWidth / 2 : Math.min(Math.max(centre, min), max);
+    this.shift.set(Math.round(target - centre));
+    this.below.set(word.top < FAN.cardHeight + FAN.gap + FAN.edgeMargin + 20);
+  }
 
-    const triggerRect = this.triggerRef.nativeElement.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
+  private clearTimers(): void {
+    this.clearTimeout('show');
+    this.clearTimeout('hide');
+    this.clearTimeout('hover');
+  }
 
-    const triggerCenter = triggerRect.left + triggerRect.width / 2;
-    const tooltipHalfWidth = this.tooltipWidth / 2;
-
-    if (triggerCenter - tooltipHalfWidth < this.edgeMargin) {
-      this.alignLeft.set(true);
-      this.alignRight.set(false);
-      return;
+  private clearTimeout(which: 'show' | 'hide' | 'hover'): void {
+    const key = `${which}Timeout` as const;
+    if (this[key]) {
+      clearTimeout(this[key]!);
+      this[key] = null;
     }
-
-    if (triggerCenter + tooltipHalfWidth > viewportWidth - this.edgeMargin) {
-      this.alignLeft.set(false);
-      this.alignRight.set(true);
-      return;
-    }
-
-    this.alignLeft.set(false);
-    this.alignRight.set(false);
   }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (this.expanding()) return;
-    if (!this.elementRef.nativeElement.contains(event.target)) {
-      this.visible.set(false);
-    }
+    if (this.busy) return;
+    if (this.visible() && !this.elementRef.nativeElement.contains(event.target)) this.fold();
   }
 }

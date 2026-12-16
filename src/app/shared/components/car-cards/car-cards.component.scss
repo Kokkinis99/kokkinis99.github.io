@@ -15,91 +15,74 @@
   }
 }
 
-/* ─────────────────────────────────────────────────────────
- * EXPANSION TIMING (matches TypeScript TIMING object)
- * ───────────────────────────────────────────────────────── */
-$expand-duration: 500ms;
-$sibling-fade-duration: 250ms;
-
+/*
+ * The deck sits centred over the word, slid by --shift (set from the window's width in
+ * place()) so even a hovered, tilted side card stays on screen. With no room above the
+ * word it opens below instead.
+ */
 .tooltip {
+  --rise: 250px;
+
   position: absolute;
   bottom: calc(100% + 12px);
   left: 50%;
-  transform: translateX(-50%) translateY(250px);
   z-index: 1000;
-
   display: flex;
-  gap: 12px;
 
   opacity: 0;
-
   visibility: hidden;
   pointer-events: none;
+  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(var(--rise));
 
-  // Fills the 12px gap between trigger and tooltip so the tooltip
-  // doesn't close when the mouse passes through that space
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -12px;
-    left: 0;
-    right: 0;
-    height: 12px;
-  }
-
-  // Exit: opacity first, then transform (both after cards collapse)
+  // Exit: the side cards fold first, then the deck sinks and fades.
   transition:
     opacity var(--duration-standard) var(--ease-out-quart) var(--duration-fast),
     transform var(--ease-duration-soft) var(--ease-spring-soft)
       calc(var(--duration-fast) + var(--duration-micro)),
     visibility 0ms calc(var(--duration-fast) + var(--duration-standard));
+
+  // Bridges the gap to the word, so crossing it doesn't close the deck.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -12px;
+    height: 12px;
+  }
+}
+
+.tooltip-below {
+  --rise: -250px;
+
+  bottom: auto;
+  top: calc(100% + 12px);
+
+  &::after {
+    bottom: auto;
+    top: -12px;
+  }
 }
 
 .tooltip-visible {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(0);
 
-  // Entry: transform first, opacity follows with small delay
+  // Entry: the deck rises, its opacity a beat behind.
   transition:
     opacity var(--duration-standard) var(--ease-out-quart) var(--duration-micro),
     transform var(--ease-duration-soft) var(--ease-spring-soft),
     visibility 0ms;
 }
 
-.tooltip-expanding {
-  // During expansion, keep tooltip visible and disable pointer events on container
-  pointer-events: none;
-
-  // When expansion complete and visible is removed, hide immediately (no exit animation)
-  &:not(.tooltip-visible) {
-    opacity: 0;
-    visibility: hidden;
-    transition: none;
-  }
-}
-
-.tooltip-align-left {
-  left: 0;
-  transform: translateX(0);
-
-  &.tooltip-visible {
-    transform: translateX(0) translateY(0);
-  }
-}
-
-.tooltip-align-right {
-  left: auto;
-  right: 0;
-  transform: translateX(0);
-
-  &.tooltip-visible {
-    transform: translateX(0) translateY(0);
-  }
-}
-
 .tooltip-item {
+  --fan-x: 0px;
+  --fan-y: 0px;
+  --fan-turn: 0deg;
+  --lift: 1;
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -110,150 +93,74 @@ $sibling-fade-duration: 250ms;
   border: 1px solid var(--color-card-border);
   border-radius: 8px;
   overflow: hidden;
-
   box-shadow: var(--card-shadow);
+  cursor: pointer;
+  outline: none;
+
+  transform: translate(var(--fan-x), var(--fan-y)) rotate(var(--fan-turn)) scale(var(--lift));
+  // Exit: fold straight back, no delay.
   transition: transform var(--duration-fast) var(--ease-out-quart);
 
-  --tooltip-item-delay: var(--duration-slow);
-
-  &:hover {
-    cursor: pointer;
-    transform: scale(1.05);
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-
-  // ─────────────────────────────────────────────────────────
-  // SIBLING CARDS (left and right fanned cards)
-  // ─────────────────────────────────────────────────────────
-  &:nth-of-type(2) {
+  // The two side cards start stacked under the middle one.
+  &:nth-of-type(n + 2) {
     position: absolute;
+    top: 0;
     left: 0;
-    top: 0;
     z-index: -1;
-    transform: rotate(0);
-
-    // Exit: no delay, cards collapse immediately
-    transition:
-      left var(--duration-fast) var(--ease-out-quart),
-      top var(--duration-fast) var(--ease-out-quart),
-      transform var(--duration-fast) var(--ease-out-quart);
-
-    // Fanned position when visible (including during expansion)
-    .tooltip-visible & {
-      left: -80px;
-      top: 10px;
-      transform: rotate(-7.5deg);
-
-      // Entry: delay so cards fan out after tooltip appears
-      transition:
-        left var(--ease-duration) var(--ease-spring) var(--tooltip-item-delay),
-        top var(--ease-duration) var(--ease-spring) var(--tooltip-item-delay),
-        transform var(--ease-duration) var(--ease-spring)
-          var(--tooltip-item-delay);
-    }
-
-    // Hover only when not expanding
-    .tooltip-visible:not(.tooltip-expanding) &:hover {
-      left: -120px;
-      top: 0;
-      transform: rotate(-15deg) scale(1.05);
-    }
-
-    .tooltip-visible:not(.tooltip-expanding) &:active {
-      transform: rotate(-15deg) scale(0.95);
-    }
   }
 
-  &:nth-of-type(3) {
-    position: absolute;
-    right: 0;
-    top: 0;
-    z-index: -1;
-    transform: rotate(0);
-
-    // Exit: no delay, cards collapse immediately
-    transition:
-      right var(--duration-fast) var(--ease-out-quart),
-      top var(--duration-fast) var(--ease-out-quart),
-      transform var(--duration-fast) var(--ease-out-quart);
-
-    // Fanned position when visible (including during expansion)
-    .tooltip-visible & {
-      right: -80px;
-      top: 10px;
-      transform: rotate(7.5deg);
-
-      // Entry: delay so cards fan out after tooltip appears
-      transition:
-        right var(--ease-duration) var(--ease-spring) var(--tooltip-item-delay),
-        top var(--ease-duration) var(--ease-spring) var(--tooltip-item-delay),
-        transform var(--ease-duration) var(--ease-spring)
-          var(--tooltip-item-delay);
-    }
-
-    // Hover only when not expanding
-    .tooltip-visible:not(.tooltip-expanding) &:hover {
-      right: -120px;
-      top: 0;
-      transform: rotate(15deg) scale(1.05);
-    }
-
-    .tooltip-visible:not(.tooltip-expanding) &:active {
-      transform: rotate(15deg) scale(0.95);
-    }
-  }
-
-  // ─────────────────────────────────────────────────────────
-  // EXPANSION STATES (all happen simultaneously on click)
-  // Override the delayed .tooltip-visible transitions
-  // ─────────────────────────────────────────────────────────
-
-  // Siblings: collapse (fade out + scale down)
-  &.tooltip-item-sibling.tooltip-item-expanding {
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      transform $sibling-fade-duration var(--ease-out-quart),
-      opacity $sibling-fade-duration var(--ease-out-quart),
-      left $sibling-fade-duration var(--ease-out-quart),
-      right $sibling-fade-duration var(--ease-out-quart),
-      top $sibling-fade-duration var(--ease-out-quart);
+  .tooltip-visible & {
+    // Entry: the side cards fan out once the deck has risen.
+    transition: transform var(--ease-duration) var(--ease-spring) var(--duration-slow);
 
     &:nth-of-type(2) {
-      left: 0;
-      top: 0;
-      transform: rotate(0) scale(0.9);
+      --fan-x: -80px;
+      --fan-y: 10px;
+      --fan-turn: -7.5deg;
     }
 
     &:nth-of-type(3) {
-      right: 0;
-      top: 0;
-      transform: rotate(0) scale(0.9);
+      --fan-x: 80px;
+      --fan-y: 10px;
+      --fan-turn: 7.5deg;
     }
   }
 
-  // Selected card: move to viewport center + scale up
-  // Use .tooltip-expanding parent for higher specificity over .tooltip-visible
-  .tooltip-expanding &.tooltip-item-selected.tooltip-item-expanding {
-    cursor: default;
-    z-index: 9999;
-    // Reset positioning - let transform handle everything
-    left: 0;
-    top: 0;
-    transform: var(--expand-transform);
-    // Shadow fades out during animation so handoff to expanded-card is seamless
-    box-shadow: none;
-    transition:
-      transform var(--ease-duration-soft) var(--ease-spring-soft),
-      box-shadow 600ms var(--ease-out-quart);
+  .tooltip-hover-enabled & {
+    transition: transform var(--ease-duration) var(--ease-spring);
 
-    &:hover {
-      transform: var(--expand-transform);
+    &:is(:hover, :focus-visible) {
+      --lift: 1.05;
+    }
+
+    &:nth-of-type(2):is(:hover, :focus-visible) {
+      --fan-x: -120px;
+      --fan-y: 0px;
+      --fan-turn: -15deg;
+    }
+
+    &:nth-of-type(3):is(:hover, :focus-visible) {
+      --fan-x: 120px;
+      --fan-y: 0px;
+      --fan-turn: 15deg;
+    }
+
+    &:active {
+      --lift: 0.95;
+      transition-duration: var(--duration-fast);
     }
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text-secondary);
+    outline-offset: 2px;
+  }
+}
+
+// While a view transition owns the motion, nothing here animates on its own.
+.instant,
+.instant .tooltip-item {
+  transition: none !important;
 }
 
 .tooltip-image {
@@ -262,13 +169,11 @@ $sibling-fade-duration: 250ms;
   border-radius: 4px;
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
 }
 
 .tooltip-content {
   text-align: center;
   text-wrap: pretty;
-
   user-select: none;
   padding-inline: 5px;
 
@@ -282,13 +187,7 @@ $sibling-fade-duration: 250ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tooltip {
-    transition: none;
-  }
-
-  // !important needed to beat high-specificity rules like
-  // .tooltip-visible .tooltip-item:nth-of-type(2) and
-  // .tooltip-expanding .tooltip-item-selected
+  .tooltip,
   .tooltip-item {
     transition: none !important;
   }
