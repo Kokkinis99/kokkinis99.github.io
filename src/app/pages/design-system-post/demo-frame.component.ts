@@ -1,4 +1,5 @@
-import { Component, input, model } from '@angular/core';
+import { Component, effect, inject, input, model } from '@angular/core';
+import { ThemeService } from '../../core/services/theme.service';
 
 export type Era = 'before' | 'after';
 export type Mode = 'light' | 'dark';
@@ -17,6 +18,7 @@ export type Mode = 'light' | 'dark';
         <div class="controls">
           <ng-content select="[controls]" />
           <div class="seg" role="group" [attr.aria-label]="label() + ': values'">
+            <span class="thumb" aria-hidden="true" [style.translate]="eras.indexOf(era()) * 100 + '%'"></span>
             @for (e of eras; track e) {
               <button type="button" class="body-sm" [attr.aria-pressed]="era() === e" (click)="era.set(e)">
                 {{ e }}
@@ -25,6 +27,7 @@ export type Mode = 'light' | 'dark';
           </div>
           @if (showMode()) {
             <div class="seg" role="group" [attr.aria-label]="label() + ': theme'">
+              <span class="thumb" aria-hidden="true" [style.translate]="modes.indexOf(mode()) * 100 + '%'"></span>
               @for (m of modes; track m) {
                 <button type="button" class="body-sm" [attr.aria-pressed]="mode() === m" (click)="mode.set(m)">
                   {{ m }}
@@ -68,11 +71,29 @@ export type Mode = 'light' | 'dark';
         min-height: 44px;
       }
     }
+    /* Two equal halves and one thumb that slides under the chosen one. */
     .seg {
-      display: inline-flex;
+      position: relative;
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
       padding: 2px;
       border-radius: 8px;
       background: var(--color-hover);
+    }
+    .thumb {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      width: calc(50% - 2px);
+      border-radius: 6px;
+      background: var(--color-bg);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+      transition: translate 250ms var(--ease-out-quint);
+    }
+    .seg button {
+      position: relative;
     }
     .seg button,
     .controls ::ng-deep .solo {
@@ -95,7 +116,9 @@ export type Mode = 'light' | 'dark';
       border-radius: 8px;
       background: var(--color-hover);
     }
-    .seg button[aria-pressed='true'],
+    .seg button[aria-pressed='true'] {
+      color: var(--color-text);
+    }
     .controls ::ng-deep .solo[aria-pressed='true'] {
       background: var(--color-bg);
       color: var(--color-text);
@@ -125,6 +148,7 @@ export type Mode = 'light' | 'dark';
     }
     @media (prefers-reduced-motion: reduce) {
       .seg button,
+      .thumb,
       .stage {
         transition: none;
       }
@@ -139,4 +163,11 @@ export class DemoFrameComponent {
 
   protected readonly eras: Era[] = ['before', 'after'];
   protected readonly modes: Mode[] = ['light', 'dark'];
+
+  constructor() {
+    // The site's theme sets the demo's theme: on load, and whenever the site's toggle flips.
+    // The demo's own light/dark switch still works in between.
+    const site = inject(ThemeService).theme;
+    effect(() => this.mode.set(site()));
+  }
 }

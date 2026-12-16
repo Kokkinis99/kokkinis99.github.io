@@ -1,4 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ThemeService } from '../../core/services/theme.service';
 import { LucideAngularModule, Check, ChevronDown } from 'lucide-angular';
 import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 
@@ -207,7 +208,7 @@ import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 })
 export class MenuDemoComponent {
   readonly era = signal<Era>('before');
-  readonly mode = signal<Mode>('light');
+  readonly mode = signal<Mode>(inject(ThemeService).theme());
   protected readonly zoom = signal(false);
   protected readonly active = signal(0);
   /** Menu radius, its padding, and the items' radius. */

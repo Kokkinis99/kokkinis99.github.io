@@ -1,4 +1,5 @@
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { ThemeService } from '../../core/services/theme.service';
 import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 
 type Curve = { name: string; bezier: string };
@@ -110,7 +111,7 @@ export class EasingDemoComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly era = signal<Era>('before');
-  readonly mode = signal<Mode>('light');
+  readonly mode = signal<Mode>(inject(ThemeService).theme());
   protected readonly curves = computed(() => (this.era() === 'before' ? BEFORE : AFTER));
 
   /** Every dot, or one row's, from the start of its track to the end, 700ms on its curve. */

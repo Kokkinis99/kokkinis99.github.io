@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { ThemeService } from '../../core/services/theme.service';
 import { LucideAngularModule, Bookmark, CirclePlus, Hourglass, ListPlus, Share } from 'lucide-angular';
 import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 
@@ -211,7 +212,7 @@ import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 })
 export class ShowDemoComponent {
   readonly era = signal<Era>('before');
-  readonly mode = signal<Mode>('dark');
+  readonly mode = signal<Mode>(inject(ThemeService).theme());
   protected readonly wanted = signal(false);
 
   protected readonly Bookmark = Bookmark;

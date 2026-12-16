@@ -1,4 +1,5 @@
 import { Component, ElementRef, effect, inject, signal } from '@angular/core';
+import { ThemeService } from '../../core/services/theme.service';
 import { DemoFrameComponent, Era, Mode } from './demo-frame.component';
 import { fmt, ratio, textRatio } from './contrast';
 
@@ -63,7 +64,8 @@ type Row = { token: string; role: string; sample: string; weight: number };
     }
     table {
       width: 100%;
-      min-width: 640px;
+      /* Below this the bold «αποθηκεύτηκε.» spills out of its cell: scroll instead. */
+      min-width: 820px;
       border-collapse: collapse;
       table-layout: fixed;
     }
@@ -184,7 +186,7 @@ export class ContrastDemoComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly era = signal<Era>('before');
-  readonly mode = signal<Mode>('light');
+  readonly mode = signal<Mode>(inject(ThemeService).theme());
 
   protected readonly surfaces = ['paper', 'card', 'field', 'stripe-lime', 'stripe-lavender'];
   protected readonly rows: Row[] = [
