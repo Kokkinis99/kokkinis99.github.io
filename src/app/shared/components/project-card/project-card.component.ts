@@ -1,9 +1,11 @@
 import { Component, inject, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { SoundService } from '../../../core/services/sound.service';
 
 @Component({
   selector: 'app-project-card',
   standalone: true,
+  imports: [RouterLink],
   template: `
     @if (useDialog()) {
       <button
@@ -17,6 +19,18 @@ import { SoundService } from '../../../core/services/sound.service';
         <span class="body title">{{ title() }}</span>
         <p class="body description">{{ description() }}</p>
       </button>
+    } @else if (route()) {
+      <a
+        [routerLink]="route()"
+        class="project-card"
+        [attr.aria-label]="title()"
+        (mouseenter)="soundService.playHover(0.3)"
+        (mousedown)="soundService.playPress()"
+        (click)="soundService.playRelease()"
+      >
+        <span class="body title">{{ title() }}</span>
+        <p class="body description">{{ description() }}</p>
+      </a>
     } @else {
       <a
         [href]="href()"
@@ -88,6 +102,8 @@ export class ProjectCardComponent {
   title = input.required<string>();
   description = input.required<string>();
   href = input.required<string>();
+  /** A page on this site: a router link instead of a new tab. */
+  route = input<string>();
   useDialog = input(false);
   dialogType = input<'moodtune' | 'blog'>('moodtune');
   readonly dialogOpen = output<void>();

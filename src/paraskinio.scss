@@ -1,0 +1,98 @@
+// paraskinio's design tokens, for the live demos in the design-system post.
+// Scoped to .px so nothing leaks into the rest of the site. data-mode picks the theme inside
+// a demo, data-era picks the values from before the kitchen sink review or after it.
+// Copied from the paraskinio repo (src/styles.css and the dark block in src/index.html).
+
+@font-face {
+  font-family: 'Commissioner Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/commissioner/commissioner-greek.woff2) format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Commissioner Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/commissioner/commissioner-latin.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+.px {
+  --violet: #5b3df5;
+  --violet-text: #5b3df5;
+  --lime: #c8f25a;
+  --pink: #ff8ac2;
+  --orange: #ff6a2b;
+  --ink: #111111;
+  --ink-muted: #55524c;
+  --placeholder: #615e58;
+  --paper: #f7f6f2;
+  --card: #ffffff;
+  --line: #e4e1d9;
+  --edge: #85837e;
+  --field: #eeebe3;
+  --disabled-bg: #e9e6df;
+  --disabled-fg: #8c887f;
+  --error: #b3261e;
+  --urgent-text: color-mix(in oklab, var(--orange) 55%, var(--ink));
+  --stripe-lime: color-mix(in oklab, var(--lime) 28%, var(--paper));
+  --stripe-lavender: color-mix(in oklab, var(--violet) 16%, var(--paper));
+  --tint-violet: color-mix(in oklab, var(--violet) 22%, var(--card));
+  --sticker-edge: #ffffff;
+  --sticker-white: #ffffff;
+  --on-brand: #111111;
+  --on-violet: #ffffff;
+  --on-ink: #ffffff;
+  --shade: 17 17 17;
+  --shadow-2: 0 2px 5px rgb(var(--shade) / 0.16);
+  --shadow-3: 0 1px 2px rgb(var(--shade) / 0.06), 0 8px 24px rgb(var(--shade) / 0.14);
+  --pill-edge: inset 0 0 0 1px var(--line);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  font-family: 'Commissioner Variable', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.px[data-mode='dark'] {
+  --violet-text: oklch(0.68 0.17 285);
+  --ink: oklch(0.953 0 0);
+  --ink-muted: oklch(0.723 0 0);
+  --placeholder: oklch(0.688 0 0);
+  --paper: oklch(0.18 0 0);
+  --card: oklch(0.225 0 0);
+  --line: oklch(0.3 0 0);
+  --edge: oklch(0.554 0 0);
+  --field: oklch(0.26 0 0);
+  --disabled-bg: oklch(0.29 0 0);
+  --disabled-fg: oklch(0.6 0 0);
+  --error: #f7695a;
+  --stripe-lime: oklch(0.28 0.045 195);
+  --stripe-lavender: oklch(0.25 0.04 215);
+  --tint-violet: oklch(0.27 0.07 285);
+  --sticker-edge: rgb(0 0 0 / 0.5);
+  --on-ink: oklch(0.18 0 0);
+  --shadow-2: 0 0 0 1px var(--line), 0 2px 5px rgb(0 0 0 / 0.4);
+  --shadow-3: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+// The values the kitchen sink caught.
+.px[data-era='before'] {
+  --placeholder: #4d4d4d;
+  --edge: #8f8d88;
+  --urgent-text: color-mix(in oklab, var(--orange) 70%, var(--ink));
+}
+.px[data-era='before'][data-mode='dark'] {
+  --placeholder: oklch(0.688 0 0);
+  --edge: oklch(0.554 0 0);
+  --disabled-bg: oklch(0.26 0 0);
+  --disabled-fg: oklch(0.554 0 0);
+  --error: #f25545;
+  --sticker-white: var(--card);
+  --shadow-2: 0 2px 5px rgb(0 0 0 / 0.16);
+  --shadow-3: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.14);
+}

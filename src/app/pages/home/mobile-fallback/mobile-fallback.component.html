@@ -58,6 +58,7 @@
           [title]="post.title"
           [description]="post.description"
           [href]="post.href"
+          [route]="post.route"
           [useDialog]="post.dialogType === 'blog'"
           dialogType="blog"
           (blogOpen)="openBlogPostDialog(post)"

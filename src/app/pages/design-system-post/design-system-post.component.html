@@ -1,0 +1,95 @@
+<div class="post-page">
+  <header class="post-header">
+    <a routerLink="/" class="back-link heading-sm">
+      <lucide-icon [img]="arrowLeftIcon" size="14" />
+      kokkin.is
+    </a>
+    <app-icon-button
+      [icon]="theme() === 'dark' ? sunIcon : moonIcon"
+      ariaLabel="Toggle theme"
+      (clicked)="toggleTheme()"
+    />
+  </header>
+
+  <article class="post">
+    <h1 class="title">The devil's in the detail</h1>
+    <p class="subtitle heading-lg">The paraskinio.app design system</p>
+    <p class="meta body-sm">16 December 2026 · <a href="https://paraskinio.app" target="_blank" rel="noopener noreferrer">paraskinio</a></p>
+
+    <p>
+      paraskinio has grown a lot since I last wrote about it.
+      Every new screen added a colour here and a corner there, and I never saw them all together.
+      So I built a kitchen sink: one page that shows the whole design system at once.
+    </p>
+    <p>
+      It's a hidden route that only exists while I'm developing.
+      Nothing on it is copied. It imports the real tokens and the real components, so if one of them breaks, the page breaks too.
+      Every text colour sits on every surface it's allowed on, with its contrast ratio measured live in the browser.
+      Then the type, the corners, the shadows, every animation, the icons, every component in its awkward states,
+      and one show page built only from those parts.
+    </p>
+    <p>
+      I looked at it in light and dark, on desktop and on a phone, and it caught a lot more than I expected haha.
+      The demos below run on paraskinio's real values. Flip <em>before</em> and <em>after</em> yourself.
+    </p>
+
+    <h2 class="heading-sm">1. Colours that looked fine on their own</h2>
+    <p>
+      The placeholder in the search field was darker than the secondary text, 7.82 against 7.20 on the page background.
+      So a hint was louder than real information.
+    </p>
+    <p>
+      Dates like «τελευταία αύριο» dropped to 3.89:1 on the lavender stripe, under the 4.5 minimum.
+      That colour was a mix written by hand in three places. Now it's one token, and its worst case is 5.35.
+    </p>
+    <p>
+      In dark mode, error text on the lime stripe was 4.19. Now it's 4.84.
+      And a disabled button was the exact same grey as a text field. They looked the same and did opposite things.
+    </p>
+
+    <app-contrast-demo />
+
+    <h2 class="heading-sm">2. Too many of everything</h2>
+    <p>
+      There were 11 different corner sizes. I couldn't tell 10, 12, 14 and 16 apart, and I picked them!
+      Now there are 6.
+      Menus had a 14px corner with 6px of padding around 10px items, so the corners didn't line up.
+      Now it's 12, 4 and 8, and the inner corner follows the outer one.
+    </p>
+
+    <app-menu-demo />
+
+    <p>
+      There were 13 easing curves, four of them a bouncy overshoot that looked the same. Now there are 5.
+    </p>
+
+    <app-easing-demo />
+
+    <p>
+      And 17 files drew their own violet button. Now there's one shared button, and the pages are moving over to it one by one.
+    </p>
+
+    <h2 class="heading-sm">3. Things that only break in dark mode</h2>
+    <p>
+      The running-time chip on a show page took the card colour, so in dark it turned dark grey and looked like a hole.
+      Now it's white in both themes, like the other chips.
+      Shadows don't show on a dark background either, so in dark every shadow also gets a thin outline.
+    </p>
+
+    <app-show-demo />
+
+    <h2 class="heading-sm">4. Things you only see side by side</h2>
+    <p>
+      The on/off pill in the log form, «θέλω να το δω» in the demo above, was 36px tall with no outline.
+      Next to the 44px buttons it read like a label, not something you press.
+      Now it's 44px with an outline, like everything else you can tap.
+    </p>
+
+    <h2 class="heading-sm">What it doesn't do</h2>
+    <p>
+      The page doesn't fix anything by itself, it just makes the problems hard to miss.
+      Every fix went into the system, the tokens, the components and the design docs, never into the page.
+      If the page ever needs an edit to look right after a token changes, that means someone typed a value by hand somewhere.
+    </p>
+  </article>
+</div>

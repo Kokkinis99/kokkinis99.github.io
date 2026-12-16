@@ -1,0 +1,96 @@
+// Laid out like the resume page: the same header, a single reading column.
+.post-page {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 8rem 2rem 6rem;
+
+  @media (hover: none) and (pointer: coarse), (max-width: 640px) {
+    padding: 2rem 1.25rem 4rem;
+  }
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+}
+
+.back-link {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  transition: color var(--duration-standard) var(--ease-out-quart);
+
+  lucide-icon {
+    display: inline-flex;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.post {
+  font-size: var(--font-size-14);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+
+  // Text in a reading column; the demos take the whole width.
+  > h1,
+  > h2,
+  > p {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  > app-contrast-demo,
+  > app-menu-demo,
+  > app-easing-demo,
+  > app-show-demo {
+    display: block;
+  }
+
+  > p {
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  > p + p {
+    margin-top: 0.875rem;
+  }
+
+  > h2 {
+    margin-top: 2.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  em {
+    font-style: normal;
+    color: var(--color-text);
+  }
+}
+
+.title {
+  text-wrap: balance;
+}
+
+.post > .subtitle {
+  margin-top: 0.25rem;
+  color: var(--color-text-secondary);
+  text-wrap: balance;
+}
+
+.meta {
+  max-width: 640px;
+  margin: 0.5rem auto 2.25rem;
+  color: var(--color-text-secondary);
+}

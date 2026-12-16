@@ -12,6 +12,8 @@ export type Project = {
   content?: string;
   images?: BlogPostImage[];
   imagesCaption?: string;
+  /** A page on this site instead of a dialog or an outside link. */
+  route?: string;
 };
 
 export const HOME_PROJECTS: Project[] = [
@@ -36,6 +38,12 @@ export const HOME_PROJECTS: Project[] = [
 ];
 
 export const HOME_POSTS: Project[] = [
+  {
+    title: "The devil's in the detail",
+    description: 'The paraskinio.app design system',
+    href: 'https://kokkin.is/paraskinio-design-system-on-one-page',
+    route: '/paraskinio-design-system-on-one-page',
+  },
   {
     title: BLOG_POSTS.paraskinio.title,
     description: 'A community space for theatre in Athens',
