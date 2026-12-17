@@ -1,0 +1,53 @@
+<ng-template #word><ng-content /></ng-template>
+
+@if (href(); as link) {
+  <a
+    #trigger
+    class="trigger"
+    [class.over-card]="bare()"
+    [class.no-underline]="!underline()"
+    [href]="link"
+    target="_blank"
+    rel="noopener"
+    [attr.aria-expanded]="visible()"
+    [attr.aria-controls]="id"
+    (mouseenter)="onPointerEnter()"
+    (mouseleave)="onPointerLeave()"
+    (focus)="open(0)"
+    (blur)="onFocusOut($event)"
+    (keydown.escape)="onEscape()"
+  ><ng-container [ngTemplateOutlet]="word" /></a>
+} @else {
+  <span
+    #trigger
+    class="trigger word"
+    tabindex="0"
+    [attr.aria-expanded]="visible()"
+    [attr.aria-controls]="id"
+    (mouseenter)="onPointerEnter()"
+    (mouseleave)="onPointerLeave()"
+    (focus)="open(0)"
+    (blur)="onFocusOut($event)"
+    (keydown.escape)="onEscape()"
+  ><ng-container [ngTemplateOutlet]="word" /></span>
+}
+
+<div
+  #card
+  class="card"
+  role="group"
+  [id]="id"
+  [attr.aria-label]="label()"
+  [class.visible]="visible()"
+  [class.below]="below()"
+  [class.bare]="bare()"
+  [style.width.px]="width()"
+  [style.--shift.px]="shift()"
+  (mouseenter)="onPointerEnter()"
+  (mouseleave)="onPointerLeave()"
+  (focusin)="open(0)"
+  (focusout)="onFocusOut($event)"
+  (keydown.escape)="onEscape()"
+>
+  <ng-content select="[popoverCard]" />
+</div>

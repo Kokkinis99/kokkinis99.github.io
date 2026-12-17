@@ -22,6 +22,10 @@ import {
 } from '../../shared/components/car-cards/car-cards.component';
 import { MovieCardsComponent } from '../../shared/components/movie-cards/movie-cards.component';
 import { ExpandedCardComponent } from '../../shared/components/expanded-card/expanded-card.component';
+import { CovveCardComponent } from '../../shared/components/covve-card/covve-card.component';
+import { ParaskinioWeekComponent } from '../../shared/components/paraskinio-week/paraskinio-week.component';
+import { WordPopoverComponent } from '../../shared/components/word-popover/word-popover.component';
+import { AthensMapComponent } from '../../shared/components/athens-map/athens-map.component';
 import { MusicPlayerComponent } from '../../shared/components/music-player/music-player.component';
 import { SONG } from '../../shared/components/music-card/music-card.component';
 import { MoodTuneDialogComponent } from '../../shared/components/mood-tune-dialog/mood-tune-dialog.component';
@@ -43,6 +47,10 @@ import { HOME_POSTS, HOME_PROJECTS, Project } from './home.data';
     ExpandedCardComponent,
     MoodTuneDialogComponent,
     MusicPlayerComponent,
+    AthensMapComponent,
+    WordPopoverComponent,
+    CovveCardComponent,
+    ParaskinioWeekComponent,
     MusicCardComponent,
     BlogPostDialogComponent,
     MobileFallbackComponent,

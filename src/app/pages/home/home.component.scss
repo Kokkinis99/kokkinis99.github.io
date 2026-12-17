@@ -56,6 +56,14 @@
   margin-top: 0.625rem;
   text-wrap: pretty;
   max-width: 400px;
+  // A little more air between lines: almost every line holds a link or a hover word,
+  // and at 24px their underlines crowd the line below.
+  line-height: 1.7;
+
+  // Paragraphs sit one line apart, on top of the column's gap.
+  & + & {
+    margin-top: calc(1.7em - 0.625rem);
+  }
 }
 
 .main {

@@ -1,0 +1,165 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  // Covve's primary: lime with black type.
+  --lime: #d9fb51;
+  --ink: #0a0a0a;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 178px;
+  perspective: 900px;
+}
+
+// The card's shadow on the "table", under it.
+.shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 200px;
+  height: 18px;
+  margin-left: -100px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), transparent);
+  filter: blur(2px);
+}
+
+.tilt {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 180ms var(--ease-out-quart);
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text-secondary);
+    outline-offset: 4px;
+  }
+}
+
+.kick,
+.flipper {
+  display: block;
+  position: relative;
+  width: 240px;
+  height: 151px; // a bank card's proportions, 85.6 × 54
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: var(--lime);
+  color: var(--ink);
+  backface-visibility: hidden;
+  overflow: hidden;
+  // An edge, a tight contact shadow and a soft ambient one, stacked. No glow.
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.1),
+    0 4px 10px -4px rgb(0 0 0 / 0.14),
+    0 18px 30px -14px rgb(0 0 0 / 0.3);
+  text-align: left;
+}
+
+.back {
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+}
+
+.initials {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  font-size: 54px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.nfc {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: flex;
+}
+
+.who {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.name {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.role {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.qr {
+  flex: none;
+  width: 96px;
+  height: 96px;
+
+  path {
+    fill: var(--ink);
+  }
+}
+
+.back-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.site {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.joke {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+// Shadows vanish on a dark page: a faint white ring keeps the edge.
+:host-context([data-theme='dark']) .face {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.06),
+    0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+:host-context([data-theme='dark']) .shadow {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt {
+    transition: none;
+  }
+}

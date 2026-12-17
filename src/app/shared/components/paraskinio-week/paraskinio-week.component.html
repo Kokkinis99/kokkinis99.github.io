@@ -1,0 +1,68 @@
+@switch (state()) {
+  @case ('ready') {
+    <div
+      class="hand"
+      role="group"
+      aria-label="Popular on paraskinio this week"
+      (keydown)="onKeydown($event)"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerCancel()"
+    >
+      @for (show of shows(); track show.url; let i = $index) {
+        <div
+          #card
+          class="ticket-slot"
+          [style.transform]="place(i)"
+          [style.z-index]="layer(i)"
+          [attr.aria-hidden]="depth(i) !== 0"
+        >
+          <article class="ticket">
+            <img [src]="show.image" [width]="show.width" [height]="show.height" alt="" draggable="false" />
+            <div class="stub">
+              <span class="rank body-sm">#{{ i + 1 }} this week</span>
+              <a
+                class="title heading-sm"
+                [href]="show.url"
+                target="_blank"
+                rel="noopener"
+                [attr.tabindex]="depth(i) === 0 ? 0 : -1"
+                aria-describedby="paraskinio-week-hint"
+                draggable="false"
+                (click)="onLinkClick($event)"
+              >{{ show.title }}</a>
+              <span class="venue body-sm">{{ show.venue ?? 'paraskinio.app' }}</span>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+    <span id="paraskinio-week-hint" class="sr-only">
+      Show {{ front() + 1 }} of {{ shows().length }}. Arrow keys go through the others.
+    </span>
+  }
+  @case ('error') {
+    <div class="ticket fallback body-sm">
+      <p>This week's shows didn't load.</p>
+      <button type="button" class="retry" (click)="retry()">Try again</button>
+    </div>
+  }
+  @default {
+    <div class="hand" aria-hidden="true">
+      @for (d of [2, 1, 0]; track d) {
+        <div class="ticket-slot" [style.transform]="d ? 'translateY(-' + d * 10 + 'px) scale(' + (1 - d * 0.05) + ')' : 'none'" [style.z-index]="3 - d">
+          <div class="ticket">
+            <div class="photo-skeleton"></div>
+            <div class="stub">
+              <span class="bar short"></span>
+              <span class="bar wide"></span>
+              <span class="bar"></span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    <span class="sr-only" role="status">Loading this week's shows</span>
+  }
+}

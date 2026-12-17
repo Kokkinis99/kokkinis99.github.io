@@ -17,7 +17,8 @@
 
 /*
  * The deck sits centred over the word, slid by --shift (set from the window's width in
- * place()) so even a hovered, tilted side card stays on screen. With no room above the
+ * place()) only when a card would leave the screen; hovered side cards spread by
+ * --spread-left/--spread-right, as far as there's room. With no room above the
  * word it opens below instead.
  */
 .tooltip {
@@ -134,13 +135,13 @@
     }
 
     &:nth-of-type(2):is(:hover, :focus-visible) {
-      --fan-x: -120px;
+      --fan-x: calc(-1 * var(--spread-left, 120px));
       --fan-y: 0px;
       --fan-turn: -15deg;
     }
 
     &:nth-of-type(3):is(:hover, :focus-visible) {
-      --fan-x: 120px;
+      --fan-x: var(--spread-right, 120px);
       --fan-y: 0px;
       --fan-turn: 15deg;
     }

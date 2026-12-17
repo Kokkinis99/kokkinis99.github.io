@@ -1,0 +1,45 @@
+<div #stage class="stage" [style.width.px]="size" [style.height.px]="size">
+  <canvas
+    #canvas
+    class="globe"
+    tabindex="0"
+    role="img"
+    aria-label="Globe with Athens marked. Drag or use the arrow keys to turn it, Home to come back."
+    [style.width.px]="size"
+    [style.height.px]="size"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp()"
+    (pointercancel)="onPointerUp()"
+    (keydown)="onKey($event)"
+  ></canvas>
+  <app-avatar-pin
+    [style.left.px]="pin().x"
+    [style.top.px]="pin().y"
+    [dropped]="active() && pin().front"
+  />
+</div>
+
+<ng-content />
+
+<div class="distance body-sm" aria-live="polite">
+  @switch (status()) {
+    @case ('done') {
+      <span>{{ answer() }}</span>
+    }
+    @case ('denied') {
+      <span>No location shared, so no distance.</span>
+    }
+    @default {
+      <button
+        type="button"
+        class="find-me"
+        [attr.aria-disabled]="status() === 'asking'"
+        (click)="findMe()"
+      >
+        {{ status() === 'asking' ? 'Finding you…' : 'How far are you?' }}
+      </button>
+      <span class="note">Your location stays in your browser.</span>
+    }
+  }
+</div>

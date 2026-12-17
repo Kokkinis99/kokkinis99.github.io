@@ -1,0 +1,128 @@
+// Each popover is its own stacking context, so the word raised over its own card
+// never climbs over anyone else's. The open one comes up above the rest of the page.
+:host {
+  position: relative;
+  display: inline;
+  isolation: isolate;
+}
+
+:host(.open) {
+  z-index: 1000;
+}
+
+.trigger {
+  outline: none;
+  border-radius: 2px;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text-secondary);
+    outline-offset: 2px;
+  }
+}
+
+.no-underline {
+  text-decoration: none;
+}
+
+// A plain word reads like the other hover words; a link keeps the global link style.
+.word {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}
+
+/* The card rises from the word, centred on it and slid by --shift to stay on screen. */
+.card {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 1;
+  padding: 10px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  // Grows out of the word: the origin is the word's centre, under the card.
+  transform-origin: calc(50% - var(--shift, 0px)) calc(100% + 12px);
+  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(6px) scale(0.86);
+  transition:
+    transform var(--duration-standard) var(--ease-out-quart),
+    opacity var(--duration-micro) var(--ease-out-quart),
+    visibility 0ms var(--duration-standard);
+
+  // Bridges the gap to the word, so crossing it doesn't close the card.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -12px;
+    height: 12px;
+  }
+
+  &.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(calc(-50% + var(--shift, 0px))) translateY(0) scale(1);
+    transition:
+      transform var(--ease-duration) var(--ease-spring),
+      opacity var(--duration-standard) var(--ease-out-quart),
+      visibility 0ms;
+  }
+}
+
+// The content is its own object: no box, no padding, no shadow. It animates itself
+// in and out of the word, so the card only holds it in place and stays visible
+// long enough for the content's exit to play.
+.card.bare {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  // The stage keeps room under the card for its shadow: tuck that room into the gap,
+  // so the card itself sits about 10px above the word.
+  bottom: calc(100% - 4px);
+  z-index: 1;
+  opacity: 1;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  transition: visibility 0ms 220ms;
+
+  &.visible {
+    transform: translateX(calc(-50% + var(--shift, 0px)));
+    transition: visibility 0ms;
+  }
+}
+
+// The word stays in front while a bare card grows out from behind it.
+.trigger.over-card {
+  position: relative;
+  z-index: 2;
+}
+
+// No room above the word: the card drops from under it instead.
+.card.below {
+  bottom: auto;
+  top: calc(100% + 12px);
+  transform-origin: calc(50% - var(--shift, 0px)) -12px;
+  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(-6px) scale(0.86);
+
+  &::after {
+    bottom: auto;
+    top: -12px;
+  }
+
+  &.visible {
+    transform: translateX(calc(-50% + var(--shift, 0px))) translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card.visible {
+    transition: none !important;
+  }
+}

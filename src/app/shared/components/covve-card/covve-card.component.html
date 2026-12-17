@@ -1,0 +1,34 @@
+<div #stage class="stage" (pointermove)="onPointerMove($event)" (pointerleave)="onPointerLeave()">
+  <span #shadow class="shadow" aria-hidden="true"></span>
+
+  <button
+    #tilt
+    type="button"
+    class="tilt"
+    [attr.aria-label]="flipped() ? 'Turn the card back to the front' : 'Turn the card over to a QR code for kokkin.is'"
+    (click)="flip()"
+  >
+    <span #kick class="kick">
+      <span #flipper class="flipper">
+        <span class="face front">
+          <span class="initials" aria-hidden="true">GK</span>
+          <i-lucide class="nfc" [img]="Nfc" [size]="20" [strokeWidth]="2.25" aria-hidden="true" />
+          <span class="who">
+            <span class="name">George Kokkinis</span>
+            <span class="role">Design Engineer</span>
+          </span>
+        </span>
+
+        <span class="face back">
+          <svg class="qr" [attr.viewBox]="'0 0 ' + qr.size + ' ' + qr.size" aria-hidden="true">
+            <path [attr.d]="qr.path" />
+          </svg>
+          <span class="back-text">
+            <span class="site">kokkin.is</span>
+            <span class="joke">You're already here.</span>
+          </span>
+        </span>
+      </span>
+    </span>
+  </button>
+</div>

@@ -41,9 +41,12 @@
     </p>
 
     <p class="description body">
-      Design engineer behind <a href="https://covve.com" target="_blank">Covve</a>'s UI
+      Design engineer behind <app-word-popover #covve label="Covve business card" href="https://covve.com" [width]="260" [height]="190" [bare]="true" placement="above" [underline]="false">Covve<div popoverCard><app-covve-card [active]="covve.visible()" /></div></app-word-popover>'s UI
       and <a href="https://portal.covve.com" target="_blank">portal.covve.com</a>.
-      Lately building <a href="https://paraskinio.app" target="_blank">παρασκήνιο</a>, a community space for theatre in Athens.<br />
+      Lately building <app-word-popover #paraskinio label="Popular on paraskinio this week" href="https://paraskinio.app" [width]="260" [height]="230" [bare]="true" placement="above" [underline]="false">παρασκήνιο<div popoverCard><app-paraskinio-week [active]="paraskinio.visible()" /></div></app-word-popover>, a community space for theatre in <app-athens-map>Athens</app-athens-map>.
+    </p>
+
+    <p class="description body">
       Feel free to reach out! If I'm late to reply, I'm probably at the
       <app-gym-tooltip>gym</app-gym-tooltip>, working on my <app-car-cards (cardSelected)="onCarCardSelected($event)">car</app-car-cards>, watching <app-movie-cards>movies</app-movie-cards>, or deep in <app-music-card (playerRequested)="openMusicPlayer()">music</app-music-card>.
     </p>

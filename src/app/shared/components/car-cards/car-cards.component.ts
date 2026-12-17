@@ -35,7 +35,9 @@ const FAN = {
   cardWidth:  180,  // px, the middle card
   cardHeight: 220,  // px
   gap:         12,  // px between the word and the deck
-  halfReach:  240,  // px from the deck's centre to the far edge of a hovered, tilted side card
+  restReach:  190,  // px from the deck's centre to the far edge of a side card at rest (184), plus a little
+  overhang:   121,  // px a hovered side card (15°, ×1.05) reaches past its own centre
+  spread:  [80, 120] as const,  // px a hovered side card moves out: at rest, and with room to spare
   edgeMargin:  16,  // px kept clear of the window's edge
 };
 
@@ -65,6 +67,9 @@ export class CarCardsComponent implements OnDestroy {
   readonly hoverEnabled = signal(false);
   /** Horizontal nudge that keeps the whole fan inside the window. */
   readonly shift = signal(0);
+  /** How far each hovered side card may move out, so it stays on screen too. */
+  readonly spreadLeft = signal<number>(FAN.spread[1]);
+  readonly spreadRight = signal<number>(FAN.spread[1]);
   /** Open under the word when there isn't room above it. */
   readonly below = signal(false);
   readonly expandingIndex = signal<number | null>(null);
@@ -195,15 +200,23 @@ export class CarCardsComponent implements OnDestroy {
     this.soundService.playClose();
   }
 
-  /** Centres the fan on the word, then slides it just enough to keep every card on screen. */
+  /**
+   * Centres the fan on the word, sliding it only if a card would leave the window. A
+   * hovered side card then spreads as far as its side has room for, so the fan doesn't
+   * have to move off the word to make room for a hover that may never come.
+   */
   private place(): void {
     if (!this.triggerRef) return;
     const word = this.triggerRef.nativeElement.getBoundingClientRect();
     const centre = word.left + word.width / 2;
-    const min = FAN.edgeMargin + FAN.halfReach;
-    const max = window.innerWidth - FAN.edgeMargin - FAN.halfReach;
+    const min = FAN.edgeMargin + FAN.restReach;
+    const max = window.innerWidth - FAN.edgeMargin - FAN.restReach;
     const target = min > max ? window.innerWidth / 2 : Math.min(Math.max(centre, min), max);
     this.shift.set(Math.round(target - centre));
+    const [least, most] = FAN.spread;
+    const spread = (room: number) => Math.round(Math.min(most, Math.max(least, room - FAN.overhang)));
+    this.spreadLeft.set(spread(target - FAN.edgeMargin));
+    this.spreadRight.set(spread(window.innerWidth - FAN.edgeMargin - target));
     this.below.set(word.top < FAN.cardHeight + FAN.gap + FAN.edgeMargin + 20);
   }
 
