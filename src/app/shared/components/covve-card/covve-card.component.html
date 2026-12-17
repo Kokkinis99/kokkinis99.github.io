@@ -1,4 +1,4 @@
-<div #stage class="stage" (pointermove)="onPointerMove($event)" (pointerleave)="onPointerLeave()">
+<div #stage class="stage rest" [class.flipped]="flipped()" (pointermove)="onPointerMove($event)" (pointerleave)="onPointerLeave()">
   <span #shadow class="shadow" aria-hidden="true"></span>
 
   <button
@@ -20,7 +20,7 @@
         </span>
 
         <span class="face back">
-          <svg class="qr" [attr.viewBox]="'0 0 ' + qr.size + ' ' + qr.size" aria-hidden="true">
+          <svg class="qr" shape-rendering="crispEdges" [attr.viewBox]="'0 0 ' + qr.size + ' ' + qr.size" aria-hidden="true">
             <path [attr.d]="qr.path" />
           </svg>
           <span class="back-text">

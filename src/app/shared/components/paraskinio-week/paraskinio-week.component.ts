@@ -9,6 +9,8 @@ import {
   signal,
   untracked,
   viewChildren,
+  afterNextRender,
+  Injector,
 } from '@angular/core';
 import { WeekShow, loadWeekShows, preloadWeekShows } from './paraskinio-week.data';
 
@@ -76,6 +78,7 @@ export class ParaskinioWeekComponent {
   private readonly cards = viewChildren<ElementRef<HTMLElement>>('card');
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private shown = false;
   private drag: { id: number; x: number; t: number; dx: number; v: number; moved: boolean } | null = null;
 
@@ -206,6 +209,10 @@ export class ParaskinioWeekComponent {
         this.shows.set(shows);
         this.front.set(0);
         this.state.set(shows.length ? 'ready' : 'error');
+        // Shows that arrive while the hand is open get dealt too, once they're on the page.
+        if (this.shown && shows.length && !this.still.matches) {
+          afterNextRender(() => this.deal(), { injector: this.injector });
+        }
       },
       () => this.state.set('error'),
     );
@@ -250,7 +257,10 @@ export class ParaskinioWeekComponent {
         return;
       }
       const turn = DEAL.turn * (d % 2 ? -1 : 1) * (d + 1);
-      el.animate(
+      // One layer for the whole flight: Firefox otherwise repaints the photo, mask and shadow
+      // each frame and the text snaps between pixels, which reads as a jitter.
+      el.style.willChange = 'transform';
+      const flight = el.animate(
         [
           { transform: `translateY(${DEAL.from}px) scale(${DEAL.scale}) rotate(${turn}deg)`, opacity: 0 },
           { opacity: 1, offset: 0.25 },
@@ -263,6 +273,7 @@ export class ParaskinioWeekComponent {
           fill: 'backwards',
         },
       );
+      flight.finished.then(() => (el.style.willChange = ''), () => (el.style.willChange = ''));
     });
   }
 
@@ -311,10 +322,13 @@ export class ParaskinioWeekComponent {
             { transform: away, zIndex: 20, offset: 0.43, easing: inward },
             { transform: 'none', zIndex: 20 },
           ];
+    el.style.willChange = 'transform';
     const toss = el.animate(frames, { duration: TOSS.duration });
     toss.finished.then(
       () => {
-        if (!el.getAnimations().length) el.style.transition = '';
+        if (el.getAnimations().length) return;
+        el.style.transition = '';
+        el.style.willChange = '';
       },
       () => undefined,
     );

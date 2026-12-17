@@ -79,6 +79,7 @@ const FRENZY = {
 const TILT = {
   x: 9,   // ° at most, leaning up and down
   y: 13,  // ° at most, leaning left and right
+  follow: 0.16,  // share of the way to the pointer's lean covered each frame
 };
 
 /** Covve's lime, with black type: the card in its primary colour. */
@@ -111,6 +112,9 @@ export class CovveCardComponent {
   /** Where the last turn started, to read the card's angle mid-turn. */
   private from = 0;
   private clicks: number[] = [];
+  private tiltTarget = { x: 0, y: 0 };
+  private tiltNow = { x: 0, y: 0 };
+  private tiltFrame = 0;
   private frenzy = false;
 
   constructor() {
@@ -143,11 +147,11 @@ export class CovveCardComponent {
     this.angle = to;
     this.flipped.update((f) => !f);
     el.style.transform = `rotateY(${to}deg)`;
-    if (this.still.matches) return;
+    if (this.still.matches) return this.settle();
 
     const timing = { duration: FLIP.duration, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)' };
     const mid = at.angle + (to - at.angle) * 0.53;
-    el.animate(
+    this.play(el, 
       [
         { transform: `translateY(${at.y}px) translateZ(${at.z}px) rotateY(${at.angle}deg)` },
         { transform: `translateY(${-FLIP.hop}px) translateZ(${FLIP.toward}px) rotateY(${mid}deg)`, offset: 0.45 },
@@ -158,7 +162,7 @@ export class CovveCardComponent {
     );
     const shadow = this.shadow().nativeElement;
     shadow.getAnimations().forEach((a) => a.cancel());
-    shadow.animate(
+    this.play(shadow, 
       [
         { transform: 'scale(1)', opacity: 1 },
         { transform: 'scale(0.82)', opacity: 0.55, offset: 0.45 },
@@ -199,7 +203,7 @@ export class CovveCardComponent {
     flipper.style.transform = `rotateY(${to}deg)`;
 
     const timing = { duration: FRENZY.duration };
-    const spin = flipper.animate(
+    const spin = this.play(flipper, 
       [
         { transform: `rotateY(${from}deg)`, easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)' },
         { transform: `rotateY(${to + 8}deg)`, offset: 0.78, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' },
@@ -209,7 +213,7 @@ export class CovveCardComponent {
     );
     const pose = (lift: number, k: number, squash = 1) =>
       `translateY(${lift}px) rotateZ(${360 * k}deg) rotateX(${360 * k}deg) scale(${1 / squash}, ${squash})`;
-    kick.animate(
+    this.play(kick, 
       [
         // Crouch, pop, hang at the top, drop, squash on landing, settle.
         { transform: pose(0, 0), easing: 'ease-out' },
@@ -221,7 +225,7 @@ export class CovveCardComponent {
       ],
       timing,
     );
-    this.shadow().nativeElement.animate(
+    this.play(this.shadow().nativeElement, 
       [
         { transform: 'scale(1)', opacity: 1 },
         { transform: 'scale(1.05)', opacity: 1, offset: 0.08 },
@@ -246,12 +250,66 @@ export class CovveCardComponent {
     const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const nx = ((event.clientX - r.left) / r.width) * 2 - 1;
     const ny = ((event.clientY - r.top) / r.height) * 2 - 1;
-    this.tilt().nativeElement.style.transform =
-      `rotateX(${(-ny * TILT.x).toFixed(2)}deg) rotateY(${(nx * TILT.y).toFixed(2)}deg)`;
+    this.tiltTarget = { x: -ny * TILT.x, y: nx * TILT.y };
+    this.followTilt();
   }
 
   onPointerLeave(): void {
-    this.tilt().nativeElement.style.transform = '';
+    this.tiltTarget = { x: 0, y: 0 };
+    this.followTilt();
+  }
+
+  /**
+   * Eases the lean toward the pointer once per frame. A CSS transition restarted on every
+   * pointermove stutters in Firefox; following in a frame loop stays smooth everywhere.
+   */
+  private followTilt(): void {
+    if (this.tiltFrame) return;
+    this.unrest();
+    const el = this.tilt().nativeElement;
+    const step = () => {
+      const t = this.tiltTarget;
+      const n = this.tiltNow;
+      n.x += (t.x - n.x) * TILT.follow;
+      n.y += (t.y - n.y) * TILT.follow;
+      const done = Math.abs(t.x - n.x) < 0.02 && Math.abs(t.y - n.y) < 0.02;
+      if (done) this.tiltNow = { ...t };
+      const flat = done && !t.x && !t.y;
+      el.style.transform = flat
+        ? ''
+        : `rotateX(${this.tiltNow.x.toFixed(3)}deg) rotateY(${this.tiltNow.y.toFixed(3)}deg)`;
+      if (!done) {
+        this.tiltFrame = requestAnimationFrame(step);
+        return;
+      }
+      this.tiltFrame = 0;
+      if (flat) this.settle();
+    };
+    this.tiltFrame = requestAnimationFrame(step);
+  }
+
+  /** Every card animation goes through here: the card leaves its flat rest pose while it moves. */
+  private play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions): Animation {
+    this.unrest();
+    const animation = el.animate(keyframes, options);
+    animation.finished.then(() => this.settle(), () => undefined);
+    return animation;
+  }
+
+  /**
+   * At rest the card leaves 3D (see .rest in the styles): Firefox draws a 3D scene as a
+   * picture and scales it into place, which blurs the text and the QR even when flat.
+   */
+  private settle(): void {
+    const moving = [this.flipper(), this.kick(), this.stage(), this.shadow()]
+      .flatMap((r) => r.nativeElement.getAnimations())
+      .some((a) => a.playState === 'running' || a.pending);
+    if (moving || this.tiltFrame || this.tiltNow.x || this.tiltNow.y) return;
+    this.stage().nativeElement.classList.add('rest');
+  }
+
+  private unrest(): void {
+    this.stage().nativeElement.classList.remove('rest');
   }
 
   /** Shrinks back into the word. The popover keeps the card visible until this ends. */
@@ -262,7 +320,7 @@ export class CovveCardComponent {
     stage.getAnimations().forEach((a) => a.cancel());
     const word = this.wordBox();
     stage.style.transformOrigin = word.origin;
-    stage.animate(
+    this.play(stage, 
       [
         { transform: 'scale(1)', opacity: 1 },
         { opacity: 1, offset: 0.5 },
@@ -303,7 +361,11 @@ export class CovveCardComponent {
     flipper.getAnimations().forEach((a) => a.cancel());
     flipper.style.transform = '';
     this.tilt().nativeElement.style.transform = '';
-    if (this.still.matches) return;
+    cancelAnimationFrame(this.tiltFrame);
+    this.tiltFrame = 0;
+    this.tiltNow = { x: 0, y: 0 };
+    this.tiltTarget = { x: 0, y: 0 };
+    if (this.still.matches) return this.settle();
 
     const stage = this.stage().nativeElement;
     stage.getAnimations().forEach((a) => a.cancel());
@@ -315,7 +377,7 @@ export class CovveCardComponent {
     const pose = (k: number, lift: number, wobble: number, scale: number) =>
       `translateY(${lift}px) rotateZ(${t.z * k + wobble}deg) rotateY(${t.y * k}deg) rotateX(${t.x * k}deg) scale(${scale})`;
 
-    this.kick().nativeElement.animate(
+    this.play(this.kick().nativeElement, 
       [
         { transform: pose(0, 16, -2 * t.wobble, 1), easing: 'cubic-bezier(0.2, 0.6, 0.35, 1)' },
         { transform: pose(0.53, -t.rise, t.wobble, 1), offset: 0.5, easing: 'cubic-bezier(0.45, 0, 0.7, 0.4)' },
@@ -327,7 +389,7 @@ export class CovveCardComponent {
     // Growing and fading go on the stage, outside the 3D card: opacity on the card itself
     // would flatten it, and the front would show through mirrored instead of the QR side.
     stage.style.transformOrigin = word.origin;
-    stage.animate(
+    this.play(stage, 
       [
         // Grows as it rises, so it's still small while it clears the word.
         { transform: `scale(${word.scale})`, opacity: 0, easing: 'cubic-bezier(0.33, 0.4, 0.4, 1)' },
@@ -337,7 +399,7 @@ export class CovveCardComponent {
       ],
       { duration: t.duration, fill: 'backwards' },
     );
-    this.shadow().nativeElement.animate(
+    this.play(this.shadow().nativeElement, 
       [
         { transform: 'scale(0.7)', opacity: 0 },
         { transform: 'scale(0.6)', opacity: 0.35, offset: 0.5 },

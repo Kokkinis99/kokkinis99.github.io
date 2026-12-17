@@ -47,7 +47,7 @@
   pointer-events: none;
   // Grows out of the word: the origin is the word's centre, under the card.
   transform-origin: calc(50% - var(--shift, 0px)) calc(100% + 12px);
-  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(6px) scale(0.86);
+  transform: translate(calc(-50% + var(--shift, 0px)), var(--snap-y, 0px)) translateY(6px) scale(0.86);
   transition:
     transform var(--duration-standard) var(--ease-out-quart),
     opacity var(--duration-micro) var(--ease-out-quart),
@@ -67,7 +67,7 @@
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
-    transform: translateX(calc(-50% + var(--shift, 0px))) translateY(0) scale(1);
+    transform: translate(calc(-50% + var(--shift, 0px)), var(--snap-y, 0px)) translateY(0) scale(1);
     transition:
       transform var(--ease-duration) var(--ease-spring),
       opacity var(--duration-standard) var(--ease-out-quart),
@@ -88,11 +88,11 @@
   bottom: calc(100% - 4px);
   z-index: 1;
   opacity: 1;
-  transform: translateX(calc(-50% + var(--shift, 0px)));
+  transform: translate(calc(-50% + var(--shift, 0px)), var(--snap-y, 0px));
   transition: visibility 0ms 220ms;
 
   &.visible {
-    transform: translateX(calc(-50% + var(--shift, 0px)));
+    transform: translate(calc(-50% + var(--shift, 0px)), var(--snap-y, 0px));
     transition: visibility 0ms;
   }
 }
@@ -108,7 +108,7 @@
   bottom: auto;
   top: calc(100% + 12px);
   transform-origin: calc(50% - var(--shift, 0px)) -12px;
-  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(-6px) scale(0.86);
+  transform: translate(calc(-50% + var(--shift, 0px)), var(--snap-y, 0px)) translateY(-6px) scale(0.86);
 
   &::after {
     bottom: auto;
@@ -116,7 +116,7 @@
   }
 
   &.visible {
-    transform: translateX(calc(-50% + var(--shift, 0px))) translateY(0) scale(1);
+    transform: translate(calc(-50% + var(--shift, 0px)), var(--snap-y, 0px)) translateY(0) scale(1);
   }
 }
 

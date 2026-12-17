@@ -65,6 +65,8 @@ export class WordPopoverComponent implements OnDestroy {
   readonly id = `word-popover-${nextId++}`;
   readonly visible = signal(false);
   readonly shift = signal(0);
+  /** Nudge, under a pixel, that puts the card's top or bottom on a whole pixel. */
+  readonly snapY = signal(0);
   readonly below = signal(false);
 
   private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
@@ -143,10 +145,12 @@ export class WordPopoverComponent implements OnDestroy {
     const min = PLACE.edgeMargin + half;
     const max = window.innerWidth - PLACE.edgeMargin - half;
     const target = min > max ? window.innerWidth / 2 : Math.min(Math.max(centre, min), max);
-    this.shift.set(Math.round(target - centre));
-    this.below.set(
-      this.placement() === 'auto' && word.top < this.height() + PLACE.gap + PLACE.edgeMargin,
-    );
+    const below = this.placement() === 'auto' && word.top < this.height() + PLACE.gap + PLACE.edgeMargin;
+    // The card lands on whole pixels: Firefox draws a card at x.17 soft, text and all.
+    this.shift.set(Math.round(target - half) + half - centre);
+    const edge = below ? word.bottom : word.top;
+    this.snapY.set(Math.round(edge) - edge);
+    this.below.set(below);
   }
 
   private clearShow(): void {

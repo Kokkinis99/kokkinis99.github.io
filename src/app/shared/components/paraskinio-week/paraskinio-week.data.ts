@@ -57,9 +57,10 @@ export function loadWeekShows(): Promise<WeekShow[]> {
 
 /** Starts the load once the page has settled, before anyone hovers the word. */
 export function preloadWeekShows(): void {
-  const start = () => void loadWeekShows().catch(() => undefined);
-  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
-  else setTimeout(start, 1500);
+  // A fixed beat after load, not an idle callback: Firefox can hold those back for seconds.
+  const start = () => setTimeout(() => void loadWeekShows().catch(() => undefined), 500);
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, { once: true });
 }
 
 /** A photo that fails still resolves: the ticket just shows its grey background. */
